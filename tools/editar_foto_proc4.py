@@ -25,7 +25,7 @@ def process(base,n,deg):
     keepd=np.zeros_like(distinto)
     for i in range(1,k):
         comp=lab==i
-        if st[i,4]>0.01*h*w or (near[comp].any() and st[i,4]>0.0005*h*w): keepd[comp]=1
+        if near[comp].any() and st[i,4]>0.0005*h*w: keepd[comp]=1
     keep=(rem|keepd).astype(np.uint8)
     keep=cv2.morphologyEx(keep,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.02*L)|1,)*2))
     keep=ndimage.binary_fill_holes(keep).astype(np.uint8)
