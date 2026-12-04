@@ -25,6 +25,7 @@
 <url><loc>https://rastrobunker.github.io/m/gwm.html</loc></url>
 <url><loc>https://rastrobunker.github.io/m/haval.html</loc></url>
 <url><loc>https://rastrobunker.github.io/m/hino.html</loc></url>
+<url><loc>https://rastrobunker.github.io/m/hino-toyota.html</loc></url>
 <url><loc>https://rastrobunker.github.io/m/honda.html</loc></url>
 <url><loc>https://rastrobunker.github.io/m/hyundai.html</loc></url>
 <url><loc>https://rastrobunker.github.io/m/hyundai-kia.html</loc></url>
@@ -278,6 +279,7 @@
 <url><loc>https://rastrobunker.github.io/mo/volkswagen-t-cross.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/volkswagen-tiguan.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/accesorio-nuevo.html</loc></url>
+<url><loc>https://rastrobunker.github.io/c/amortiguador.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/capo.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/copa.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/cover-de-alogena.html</loc></url>
@@ -289,6 +291,7 @@
 <url><loc>https://rastrobunker.github.io/c/defensa-trasera-inferior.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/deposito-de-agua.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/disco-de-freno.html</loc></url>
+<url><loc>https://rastrobunker.github.io/c/eje-trasero.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/estribo.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/extension-de-defensa-delantera.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/extension-de-defensa-trasera.html</loc></url>
@@ -314,6 +317,7 @@
 <url><loc>https://rastrobunker.github.io/c/tablero.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/tapa-superior-de-radiador.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/tapa-de-baul.html</loc></url>
+<url><loc>https://rastrobunker.github.io/c/tapiceria-de-puerta.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/ventilador.html</loc></url>
 <url><loc>https://rastrobunker.github.io/c/vidrio.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/DF001.html</loc></url>
@@ -1789,7 +1793,6 @@
 <url><loc>https://rastrobunker.github.io/p/GF024.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF025.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF026.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/GF027.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF028.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF029.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF030.html</loc></url>
@@ -2556,7 +2559,6 @@
 <url><loc>https://rastrobunker.github.io/p/RV049.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV050.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV051.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/RV053.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV054.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV055.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV056.html</loc></url>
@@ -3473,7 +3475,6 @@
 <url><loc>https://rastrobunker.github.io/p/MCI017.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/DT275.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/FL192.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/MLT064.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/VA049.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV061.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/DT276.html</loc></url>
@@ -3518,4 +3519,23 @@
 <url><loc>https://rastrobunker.github.io/p/VR039.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/VR041.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/MLD033.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP001.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP002.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP003.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP004.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP005.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP006.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP007.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP008.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/CDP009.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/AMR001.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/AMR002.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/EJE001.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/P062.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/PD041.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/PT068.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/PT069.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/RV063.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/RV062.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/TB070.html</loc></url>
 </urlset>

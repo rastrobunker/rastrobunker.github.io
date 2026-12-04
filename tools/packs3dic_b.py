@@ -90,7 +90,7 @@ logo=Image.open('/home/claude/logo_t.png').convert('RGBA'); logo=logo.resize((80
 F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30); FS=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22)
 grp={}
 def foto(p,ref,wa):
-    im=Image.open(f"f/{p['id']}.webp").convert('RGB').resize((1080,810),Image.LANCZOS)
+    im=Image.open(f"f/{p['id']}.webp" if str(p['id']).isdigit() else f"pub/img/{p['id']}.webp").convert('RGB').resize((1080,810),Image.LANCZOS)
     key=(p['marca'],p['modelo'],pieza(p)); k=grp.get((ref.split('-')[0],key),0); grp[(ref.split('-')[0],key)]=k+1
     if k:
         from PIL import ImageFilter
