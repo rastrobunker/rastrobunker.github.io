@@ -142,14 +142,15 @@ def desc(p,t,ref,wa):
     if cond: L.append(f'🔧 Condición: {cond}.')
     if p['anio']: L.append(f"📅 Año: {p['anio']}.")
     if lado(p) and p['lado']!='LH/RH': L.append('↔️ Lado'+lado(p)+'.')
-    if p.get('detalle'): L.append('ℹ️ '+p['detalle'].strip())
+    if p.get('detalle'): L.append('ℹ️ '+p['detalle'].strip()+(' Trae: '+', '.join(x['n'] for x in p['partes'])+'. Se venden también por separado.' if p.get('partes') else ''))
     L+=['✅ Pieza revisada.',f"📲 WhatsApp {wa} — envíanos captura de esta publicación (código {p['codigo']}).",'🕗 Horario: 8:00 a. m. a 5:00 p. m.','📍 Búscanos en Waze como "Rastro Búnker".','🚗 Tenemos más de 2,000 piezas de carrocería: faros, defensas, capós, puertas, guardafangos, parrillas y más. Pregunta por la de tu carro.',f"Código: {p['codigo']} · Ref: {ref}"]
     return '\n'.join(L)
 out={};VAR={}
 for v,(nom,wa,st) in V.items():
     if v=='MX':
         NVAR=50
-        globals()['NVAR']=50; cods=variadas(nom,9)
+        ya=sorted([(int(e['ref'].split('-')[1]),c) for c,es in mk['piezas'].items() for e in es if e['vendedor']==nom and e['fecha']=='2026-12-03' and 1446<=int(e['ref'].split('-')[1])<=1495])
+        cods=[c for _,c in ya] if len(ya)==50 else (globals().__setitem__('NVAR',50) or variadas(nom,9))
     else: cods=NEW+VR
     assert not any(C[c]['vendido'] for c in cods)
     n=lastref(v); D=[]
