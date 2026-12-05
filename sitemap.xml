@@ -118,6 +118,7 @@
 <url><loc>https://rastrobunker.github.io/mo/gac-gs8.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/gac-m6.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/haval-h6.html</loc></url>
+<url><loc>https://rastrobunker.github.io/mo/hino-300.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/honda-city.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/honda-civic.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/honda-civic-coupe.html</loc></url>
@@ -222,6 +223,7 @@
 <url><loc>https://rastrobunker.github.io/mo/nissan-frontier.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/nissan-frontier-np300.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/nissan-kicks.html</loc></url>
+<url><loc>https://rastrobunker.github.io/mo/nissan-navara.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/nissan-np300.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/nissan-pathfinder.html</loc></url>
 <url><loc>https://rastrobunker.github.io/mo/nissan-qashqai.html</loc></url>
@@ -400,7 +402,6 @@
 <url><loc>https://rastrobunker.github.io/p/089.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/090.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/091.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/092.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/093.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/094.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/095.html</loc></url>
@@ -963,7 +964,6 @@
 <url><loc>https://rastrobunker.github.io/p/740.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/741.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/742.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/743.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/744.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/745.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/746.html</loc></url>
@@ -1746,7 +1746,6 @@
 <url><loc>https://rastrobunker.github.io/p/MLT009.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/MLT010.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/MLT011.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/MLT012.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/MLT013.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/MLT014.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/PT001.html</loc></url>
@@ -1857,7 +1856,6 @@
 <url><loc>https://rastrobunker.github.io/p/GF093.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF094.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF095.html</loc></url>
-<url><loc>https://rastrobunker.github.io/p/GF096.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF097.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF098.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/GF100.html</loc></url>
@@ -3538,4 +3536,20 @@
 <url><loc>https://rastrobunker.github.io/p/RV063.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/RV062.html</loc></url>
 <url><loc>https://rastrobunker.github.io/p/TB070.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR102.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR101.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR100.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR103.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR106.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR105.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR104.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR110.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR109.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR107.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR108.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/VR111.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/RB056.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/RV064.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/RB057.html</loc></url>
+<url><loc>https://rastrobunker.github.io/p/RV065.html</loc></url>
 </urlset>
