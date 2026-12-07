@@ -31,14 +31,24 @@ def process(base,n,deg):
     q=8; sm=lambda x:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(max(8,ww//q),max(8,hh//q))),(0,0),5),(ww,hh))
     low=sm(I); lowL=sm(Lo)
     lowb=low*(1-np.maximum(A,Gs))+lowL*np.maximum(A,Gs)
+    # lo que no es lona (piso, pared, otras piezas, pies) fuera de la pieza: se vuelve fondo liso sin textura
+    ring=(cv2.dilate(K,np.ones((int(6*s)|1,)*2,np.uint8))>0)&(cv2.dilate(K,np.ones((int(2*s)|1,)*2,np.uint8))==0)&(In>0.5)&(G<0.5)
+    ref=np.median(I[ring],0) if ring.sum()>100 else np.median(I.reshape(-1,3),0)
+    Ib=cv2.GaussianBlur(I,(0,0),max(2,LL/400))
+    off=((np.abs(Ib-ref).max(2)>42)|(In<0.5)).astype(np.uint8)
+    off=cv2.morphologyEx(off,cv2.MORPH_OPEN,np.ones((int(s)|1,)*2,np.uint8))
+    off=cv2.dilate(off,np.ones((int(2*s)|1,)*2,np.uint8))
+    off=np.maximum(off.astype(np.float32),G)
+    offs=np.clip(cv2.GaussianBlur(off,(0,0),3*s),0,1)[...,None]*(1-A)
+    Gs=np.maximum(Gs,offs)
     tex=(I-lowb)*(1-Gs)
     t=np.linspace(0,1,hh)[:,None,None]
     grad=np.array([220,217,212],np.float32)*(1-t)+np.array([184,180,174],np.float32)*t
     shade=np.clip(lowb.mean(2,keepdims=True)-cv2.GaussianBlur(lowL,(0,0),max(10,LL/60)).mean(2,keepdims=True),-60,0)*(1-Gs)
-    bg=grad+0.40*tex+0.5*shade
+    bg=grad+0.18*cv2.GaussianBlur(tex,(0,0),1.5)+0.25*shade
     # fuera de la foto: transición suave al mismo gris
     Ins=cv2.GaussianBlur(In,(0,0),max(5,LL/150))[...,None]
-    bg=bg*Ins+(grad+0.25*tex)*(1-Ins)
+    bg=bg*Ins+(grad+0.1*tex)*(1-Ins)
     out=I*A+bg*(1-A)
     out=cv2.resize(out,(W,H),interpolation=cv2.INTER_AREA)
     return Image.fromarray(np.clip(out,0,255).astype(np.uint8))
