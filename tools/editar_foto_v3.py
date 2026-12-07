@@ -1,0 +1,44 @@
+# Edición 2026-12-07 tarde ("como los refuerzos R005-R007"): foto limpia SIN recorte de la pieza (no se pega sobre un fondo),
+# la lona se aclara y alisa hacia gris claro conservando un poco su textura y la sombra real; transición suave sin halo;
+# encuadre justo a la pieza para que se vea grande (si el encuadre se sale de la foto, la lona se continúa en espejo sin la pieza).
+import cv2,numpy as np,sys
+from PIL import Image,ImageOps
+sys.path.insert(0,'/home/claude'); import proc4,proc6
+W,H=760,570
+def process(base,n,deg):
+    im=np.array(ImageOps.exif_transpose(Image.open(f'{base}/src/{n}.jpg')).convert('RGB'))
+    m=np.array(Image.open(f'{base}/masks/{n}.png').convert('L'))
+    im=proc4.rot(im,deg); m=proc4.rot(m,deg); h,w=m.shape; L=max(h,w)
+    keep,lonaF=proc6.mask(im,m)
+    ys,xs=np.where(keep>0); x0,x1,y0,y1=xs.min(),xs.max(),ys.min(),ys.max()
+    pad=int(.05*max(x1-x0,y1-y0)); x0-=pad;x1+=pad;y0-=pad;y1+=pad; bw,bh=x1-x0,y1-y0
+    if bw/bh>W/H: nh=bw*H/W; y0-=(nh-bh)/2; bh=nh
+    else: nw=bh*W/H; x0-=(nw-bw)/2; bw=nw
+    x0,y0,bw,bh=int(round(x0)),int(round(y0)),int(round(bw)),int(round(bh))
+    P=min(max(0,-x0,-y0,x0+bw-w,y0+bh-h)+2,min(h,w)-1)
+    R=cv2.BORDER_REFLECT
+    imP=cv2.copyMakeBorder(im,P,P,P,P,R).astype(np.float32)
+    lP=cv2.copyMakeBorder(lonaF,P,P,P,P,R)
+    kP=cv2.copyMakeBorder(keep,P,P,P,P,cv2.BORDER_CONSTANT,value=0)
+    gP=cv2.copyMakeBorder(keep,P,P,P,P,R)-kP          # reflejos de la pieza fuera de la foto
+    inside=np.zeros(kP.shape,np.float32); inside[P:P+h,P:P+w]=1
+    sl=(slice(y0+P,y0+P+bh),slice(x0+P,x0+P+bw))
+    I,Lo,K,G,In=imP[sl],lP[sl],kP[sl].astype(np.float32),gP[sl].astype(np.float32),inside[sl]
+    hh,ww=K.shape; LL=max(hh,ww); s=max(3,.006*LL)
+    A=cv2.GaussianBlur(cv2.dilate(K,np.ones((int(s)|1,)*2,np.uint8)),(0,0),s)
+    A=np.maximum(A,cv2.erode(K,np.ones((3,3),np.uint8)))[...,None]
+    Gs=np.clip(cv2.GaussianBlur(cv2.dilate(G,np.ones((int(3*s)|1,)*2,np.uint8)),(0,0),2*s),0,1)[...,None]
+    q=8; sm=lambda x:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(max(8,ww//q),max(8,hh//q))),(0,0),5),(ww,hh))
+    low=sm(I); lowL=sm(Lo)
+    lowb=low*(1-np.maximum(A,Gs))+lowL*np.maximum(A,Gs)
+    tex=(I-lowb)*(1-Gs)
+    t=np.linspace(0,1,hh)[:,None,None]
+    grad=np.array([220,217,212],np.float32)*(1-t)+np.array([184,180,174],np.float32)*t
+    shade=np.clip(lowb.mean(2,keepdims=True)-cv2.GaussianBlur(lowL,(0,0),max(10,LL/60)).mean(2,keepdims=True),-60,0)*(1-Gs)
+    bg=grad+0.40*tex+0.5*shade
+    # fuera de la foto: transición suave al mismo gris
+    Ins=cv2.GaussianBlur(In,(0,0),max(5,LL/150))[...,None]
+    bg=bg*Ins+(grad+0.25*tex)*(1-Ins)
+    out=I*A+bg*(1-A)
+    out=cv2.resize(out,(W,H),interpolation=cv2.INTER_AREA)
+    return Image.fromarray(np.clip(out,0,255).astype(np.uint8))
