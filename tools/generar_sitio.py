@@ -392,7 +392,7 @@ def _caja_cat():
         if 'NEW' in (p.get('condicion') or '').upper() and (p.get('condicion') or '').upper() != 'NEW': nom += ' (Nuevo)'
         cat[p['codigo']] = [nom, p['precio'], bool(p.get('vendido'))]
         if (p.get('cantidad') or 1) > 1: cant[p['codigo']] = p['cantidad']
-        if p.get('partes'): partes[p['codigo']] = [[x['k'], x['n']] for x in p['partes']]
+        if p.get('partes'): partes[p['codigo']] = [[x['k'], x['n']] + ([x['p']] if x.get('p') else []) for x in p['partes']]
     for nombre, val in (('CAT', cat), ('CAT_CANT', cant), ('PARTES', partes)):
         i = h.find(f'const {nombre} = '); j = h.find('};', i)
         assert i > 0 and j > i, nombre

@@ -2,14 +2,44 @@
 # la lona se aclara y alisa hacia gris claro conservando un poco su textura y la sombra real; transición suave sin halo;
 # encuadre justo a la pieza para que se vea grande (si el encuadre se sale de la foto, la lona se continúa en espejo sin la pieza).
 import cv2,numpy as np,sys
+from scipy import ndimage
 from PIL import Image,ImageOps
 sys.path.insert(0,'/home/claude'); import proc4,proc6
 W,H=760,570
-def process(base,n,deg):
+def process(base,n,deg,hueco=False):
     im=np.array(ImageOps.exif_transpose(Image.open(f'{base}/src/{n}.jpg')).convert('RGB'))
     m=np.array(Image.open(f'{base}/masks/{n}.png').convert('L'))
     im=proc4.rot(im,deg); m=proc4.rot(m,deg); h,w=m.shape; L=max(h,w)
     keep,lonaF=proc6.mask(im,m)
+    rem=(m>25).astype(np.uint8)
+    imf0=im.astype(np.float32); bl=cv2.GaussianBlur(imf0,(0,0),2)
+    V=bl.max(2); Vl=np.maximum(lonaF.max(2),1)
+    sat=cv2.cvtColor(im,cv2.COLOR_RGB2HSV)[...,1].astype(np.float32); lsat=cv2.cvtColor(np.clip(lonaF,0,255).astype(np.uint8),cv2.COLOR_RGB2HSV)[...,1].astype(np.float32)
+    # sombras sobre la lona (más oscuras pero del mismo color) que no son pieza: no se conservan como pieza
+    r=V/Vl; sh=((r>0.3)&(r<0.9)&((sat-lsat)<25)&(rem==0)).astype(np.uint8)
+    keep=(keep&(1-sh)).astype(np.uint8)
+    # manchas sueltas fuera de lo que rembg ve como pieza (mugre de la lona): se quitan
+    ext=cv2.morphologyEx((keep&(1-rem)).astype(np.uint8),cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.008*L)|1,)*2))
+    keep=((keep&rem)|ext).astype(np.uint8)
+    k,lab,st,_=cv2.connectedComponentsWithStats(keep); big=st[1:,4].max() if k>1 else 0
+    keep=np.isin(lab,[i for i in range(1,k) if st[i,4]>=0.02*big]).astype(np.uint8)
+    # lona que se ve por dentro de la pieza (centro de defensas, ventanas): si tiene la misma textura arrugada que la lona, es fondo
+    diff=np.abs(bl-lonaF).max(2)
+    lk=(((diff<26)|((r>0.35)&(r<1.05)))&((sat-lsat)<20)).astype(np.uint8)&keep
+    lk=cv2.morphologyEx(lk,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.012*L)|1,)*2))
+    hp=np.abs(imf0-cv2.GaussianBlur(imf0,(0,0),max(3,L/300))).mean(2)
+    out_l=(cv2.dilate(keep,np.ones((int(.03*L)|1,)*2,np.uint8))==0)
+    hpl=np.median(hp[out_l]) if out_l.sum()>1000 else 1e9
+    k,lab,st,_=cv2.connectedComponentsWithStats(lk) if hueco else (0,None,None,None)
+    for i in range(1,k):
+        if st[i,4]>0.015*h*w:
+            c=lab==i
+            if np.median(hp[c])>=0.7*hpl:
+                reg=cv2.morphologyEx(c.astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.04*L)|1,)*2))
+                reg=ndimage.binary_fill_holes(reg)&((diff<55)|((r>0.3)&(r<1.1)&((sat-lsat)<25)))&(keep>0)
+                ring=(cv2.dilate(reg.astype(np.uint8),np.ones((int(.015*L)|1,)*2,np.uint8))>0)&~reg&(keep>0)
+                lkp=((diff<26)|((r>0.35)&(r<1.05)))&((sat-lsat)<20)
+                if ring.sum()>200 and V[ring].mean()-V[reg].mean()>45 and lkp[reg].mean()>0.8: keep[ndimage.binary_fill_holes(reg)]=0
     ys,xs=np.where(keep>0); x0,x1,y0,y1=xs.min(),xs.max(),ys.min(),ys.max()
     pad=int(.05*max(x1-x0,y1-y0)); x0-=pad;x1+=pad;y0-=pad;y1+=pad; bw,bh=x1-x0,y1-y0
     if bw/bh>W/H: nh=bw*H/W; y0-=(nh-bh)/2; bh=nh
