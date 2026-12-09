@@ -119,6 +119,9 @@ def mkey(m): return clave(m).replace('-', ' ')
 
 try: V = json.load(open('vendidos.json', encoding='utf-8'))['d']
 except Exception: V = {}
+# ventas viejas con un código que hoy es de otra pieza (CR001: copa RAV4 vendida, hoy COPA000)
+for _c, _n in {'CR001': 1}.items():
+    if _c in V: V[_c] = max(V[_c] - _n, 0)
 def vendida(p): return bool(p.get('vendido')) or V.get(str(p['codigo']), 0) >= (p.get('cantidad') or 1)
 disp = [p for p in prod if not vendida(p) and (p.get('marca') or '').strip()]
 # Nombre que ve el cliente para cada categoría (igual que RB_CATNOM en index.html; el dato guardado no cambia)
