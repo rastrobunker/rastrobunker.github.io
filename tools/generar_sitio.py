@@ -317,6 +317,7 @@ for p in prod:
     dl = '<dl class="dl">' + ''.join(f'<dt>{e(a_)}</dt><dd>{e(b_[:1].upper() + b_[1:])}</dd>' for a_, b_ in filas if b_) + '</dl>'
     mas = (f'<a class="btn linea" href="../mo/{smodelo(km)}.html">Más piezas para {e(nm)} {e(nmodelo(km))}</a>' if km else
            (f'<a class="btn linea" href="../m/{slug(mk)}.html">Más piezas para {e(nm)}</a>' if mk in pm else ''))
+    _aj = {'CR001': 1}.get(str(cod), 0)  # venta vieja de la copa (hoy COPA000) guardada como CR001
     cuerpo = f'''<div class="w"><div style="padding-top:18px">@@MIGA@@</div><div class="ficha">
 <div class="foto">{f'<img src="../f/{p["id"]}.webp" alt="{e(nombre)}" width="760" height="570">' if tiene else ''}<i class="cinta">{e(cod)}</i></div>
 <div><h1 style="font-size:clamp(26px,5vw,36px)">{e(nombre)}</h1>{dl}
@@ -324,7 +325,7 @@ for p in prod:
 <a class="btn wa" href="{e(wa)}">Consultar precio por WhatsApp</a>
 <a class="btn rojo" href="../?p={cod}">Ver en el catálogo</a>{mas}
 <p class="nota"><b>Garantía de 3 días</b> después de la entrega · Efectivo, Yappy o ACH<br>Retiro en Calidonia, ciudad de Panamá · Lunes a sábado, 8:00 a. m. a 5:00 p. m. · <a href="{WAZE}">Llegar con Waze</a></p></div></div></div>
-<script>fetch('https://firestore.googleapis.com/v1/projects/rastrobunker-caja/databases/(default)/documents/vendidos/{cod}?key=AIzaSyDmVL8mLvzjWr69Ab-s8Lf0A-H_JtWaTXk').then(r=>r.ok?r.json():null).then(j=>{{if(!j||!j.fields)return;var u=j.fields.unidades||{{}};if(+(u.integerValue||u.doubleValue||0)>={p.get('cantidad') or 1})document.getElementById('vend').hidden=false}}).catch(function(){{}});</script>'''
+<script>fetch('https://firestore.googleapis.com/v1/projects/rastrobunker-caja/databases/(default)/documents/vendidos/{cod}?key=AIzaSyDmVL8mLvzjWr69Ab-s8Lf0A-H_JtWaTXk').then(r=>r.ok?r.json():null).then(j=>{{if(!j||!j.fields)return;var u=j.fields.unidades||{{}};if(+(u.integerValue||u.doubleValue||0)-{_aj}>={p.get('cantidad') or 1})document.getElementById('vend').hidden=false}}).catch(function(){{}});</script>'''
     pagina(f'p/{cod}.html', f'{nombre} · Rastro Búnker Panamá', desc, miga, cuerpo, img=img, tipo='product', ld=ld, noindex=vend)
     if not vendida(p): urls.append(url)
 for f in os.listdir('p'):
