@@ -16,7 +16,7 @@ def process(base,n,deg,M=0.09):
     wbg=(1-near).astype(np.float32); s=.05*L
     num=cv2.GaussianBlur(f*wbg[...,None],(0,0),s); den=cv2.GaussianBlur(wbg,(0,0),s)[...,None]+1e-3
     bg=num/den; tex=f-cv2.GaussianBlur(f,(0,0),.01*L)
-    bg=bg+0.25*tex
+    bgs=bg.copy(); bg=bg+0.25*tex
     far=cv2.dilate(keep,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.07*L)|1,)*2))
     a=cv2.GaussianBlur((1-far).astype(np.float32),(0,0),.025*L)[...,None]
     out=f*(1-a)+bg*a
@@ -28,10 +28,16 @@ def process(base,n,deg,M=0.09):
     pl,pt,pr,pb=max(0,-X0),max(0,-Y0),max(0,X1-w),max(0,Y1-h)
     o=np.clip(out,0,255).astype(np.uint8)
     if pl or pt or pr or pb:
-        o=cv2.copyMakeBorder(o,pt,pb,pl,pr,cv2.BORDER_REFLECT)
-        # lo agregado fuera de la foto: liso
-        pad=np.ones(o.shape[:2],np.float32); pad[pt:pt+h,pl:pl+w]=0
-        pad=cv2.GaussianBlur(pad,(0,0),.02*L)[...,None]; sm=cv2.GaussianBlur(o.astype(np.float32),(0,0),.04*L)
-        o=np.clip(o*(1-pad)+sm*pad,0,255).astype(np.uint8)
+        # lo agregado fuera de la foto: lona lisa (fondo sin la pieza), nunca reflejo de la pieza
+        fill=cv2.copyMakeBorder(np.clip(bgs,0,255).astype(np.uint8),pt,pb,0,0,cv2.BORDER_REFLECT)
+        fill=cv2.copyMakeBorder(fill,0,0,pl,pr,cv2.BORDER_REPLICATE).astype(np.float32)
+        fill=cv2.GaussianBlur(fill,(0,0),.04*L)
+        lona=np.median(f[(1-far).astype(bool)],axis=0) if (1-far).sum()>100 else np.median(f.reshape(-1,3),axis=0)
+        dev=np.abs(fill-lona).max(axis=2,keepdims=True); wl=cv2.GaussianBlur(np.clip((dev-30)/30,0,1),(0,0),.03*L)[...,None]
+        fill=fill*(1-wl)+lona*wl  # si el borde de la foto es oscuro o raro, usar el color de la lona
+        oo=fill.copy(); oo[pt:pt+h,pl:pl+w]=o
+        pad=np.ones(oo.shape[:2],np.float32); pad[pt:pt+h,pl:pl+w]=0
+        pad=cv2.GaussianBlur(pad,(0,0),.015*L)[...,None]
+        o=np.clip(oo*(1-pad)+fill*pad,0,255).astype(np.uint8)
     o=o[Y0+pt:Y1+pt,X0+pl:X1+pl]
     return Image.fromarray(o).resize((760,570),Image.LANCZOS)
