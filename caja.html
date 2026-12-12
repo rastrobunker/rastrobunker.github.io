@@ -218,6 +218,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
     <div class="cat-stats adm"><h2>🔒 CATÁLOGO</h2><div class="cs-grid" id="catStats"><div class="cs-nota">Cargando…</div></div><div class="cs-nota">Solo visible para el dueño · se actualiza con cada venta</div></div>
     <div class="card"><h2>Resumen del mes</h2><div id="resumen"></div></div>
     <div class="card"><h2>Piezas vendidas este mes</h2><div class="ob" id="codsMes"></div></div>
+    <div class="card"><h2>Vendido por vendedor (total)</h2><div class="ob">Desde que arrancó la caja (17-sep-2026). Ordenado de quien más vende a quien menos.</div><div id="porVend"></div><a class="btn sec" id="porVendWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;text-decoration:none">Enviar lista por WhatsApp</a></div>
     <div class="card adm"><h2>Respaldos</h2>
       <div class="ob">Cada día, la primera vez que entras, la caja guarda sola una copia completa en la nube. Solo tú la ves.</div>
       <div class="bk" id="bkInfo">Buscando el último respaldo…</div>
@@ -1107,9 +1108,21 @@ function pintarHoy(){
   $('hoyFecha').textContent = hoy.toLocaleDateString('es-PA', {weekday: 'long', day: 'numeric', month: 'long'});
 }
 setInterval(() => { try { if ($('hoyBox') && datos && datos.ventas) pintarHoy(); } catch(e) {} }, 60000);
+function pintarPorVend(k){
+  const el = $('porVend'); if (!el) return;
+  const vs = datos.ventas.filter(v => !v.borrado && String(v.fecha) >= VENTAS_DESDE);
+  const por = {};
+  vs.forEach(v => { const n = (v.vendedor || 'Sin vendedor').trim(); const p = por[n] ||= {n, pz: 0, tot: 0, pzM: 0, totM: 0}; const c = +v.cantidad || 1, t = +v.total || 0; p.pz += c; p.tot += t; if (v.mes === k) { p.pzM += c; p.totM += t; } });
+  const L = Object.values(por).sort((a,b) => b.tot - a.tot);
+  const T = L.reduce((s,p) => ({pz: s.pz + p.pz, tot: s.tot + p.tot}), {pz: 0, tot: 0});
+  el.innerHTML = L.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left"><th>#</th><th>Vendedor</th><th style="text-align:right">Piezas</th><th style="text-align:right">Total</th><th style="text-align:right">Este mes</th></tr>' + L.map((p,i) => `<tr style="border-top:1px solid #ddd"><td>${i+1}</td><td>${esc(p.n)}</td><td style="text-align:right">${p.pz}</td><td style="text-align:right"><b>${money(p.tot)}</b></td><td style="text-align:right">${money(p.totM)}</td></tr>`).join('') + `<tr style="border-top:2px solid #333"><td></td><td><b>TOTAL</b></td><td style="text-align:right"><b>${T.pz}</b></td><td style="text-align:right"><b>${money(T.tot)}</b></td><td></td></tr></table>` : '<div class="ob">Todavía no hay ventas.</div>';
+  const txt = `*Rastro Búnker · Vendido por vendedor*\nDesde el 17-sep-2026 hasta hoy ${new Date().toLocaleDateString('es-PA')}\n\n` + L.map((p,i) => `${i+1}. *${p.n}*: ${p.pz} pieza${p.pz === 1 ? '' : 's'} · ${money(p.tot)} (este mes ${money(p.totM)})`).join('\n') + `\n\n*TOTAL: ${T.pz} piezas · ${money(T.tot)}*`;
+  const a = $('porVendWa'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+}
 function pintar(){
   const k = mesKey(cur), ml = cur.toLocaleDateString('es-PA',{month:'long',year:'numeric'});
   $('mesLbl').textContent = ml.charAt(0).toUpperCase() + ml.slice(1);
+  try { pintarPorVend(k); } catch (e) { console.warn(e); }
   const orden = (a,b) => String(b.fecha).localeCompare(String(a.fecha));
   const vm = datos.ventas.filter(v => v.mes === k && !v.borrado && String(v.fecha) >= VENTAS_DESDE).sort(orden);
   const gm = datos.gastos.filter(g => g.mes === k && !g.borrado && esGasto(g)).sort(orden);
