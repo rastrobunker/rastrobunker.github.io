@@ -733,7 +733,24 @@ const vaQuin = (n, sab) => !!fijoQ(n) && ymd(sab) >= Q_DESDE;
 function quinDe(sab){ const y = sab.getFullYear(), m = sab.getMonth(), q = sab.getDate() <= 15 ? 1 : 2, b = q === 1 ? 15 : ultimoDia(y, m);
   return {key: `${y}-${String(m + 1).padStart(2, '0')}-Q${q}`, a: new Date(y, m, q === 1 ? 1 : 16), b: new Date(y, m, b, 23, 59), dia: b, lbl: `${q === 1 ? 1 : 16}–${b} ${MESES[m]}`}; }
 // comisiones acumuladas de la quincena hasta la semana que se está viendo (para Búnker Nº1, Nº2 y Nº3)
+// Desde la 1ª quincena de dic 2026 el corte es POR DÍA: lo vendido del 1 al 15 se paga el 15 y del 16 al fin de mes se paga ese día.
+// (La 1ª de dic arranca el dom 29 nov porque esa semana ya no entró en la quincena de noviembre.)
+const Q_DIA_DESDE = '2026-12-Q1';
 function acumQ(off){
+  const sabV = new Date(inicioSem(off)); sabV.setDate(sabV.getDate() + 6); sabV.setHours(12,0,0,0);
+  const hoy = new Date(); hoy.setHours(12,0,0,0);
+  const Q = quinDe(sabV < hoy ? sabV : (inicioSem(off) <= hoy ? hoy : sabV));
+  if (Q.key < Q_DIA_DESDE) return acumQSem(off);
+  if (Q.key === '2026-12-Q1') { Q.a = new Date(2026, 10, 29); Q.lbl = '29 nov–15 dic'; }
+  const acc = {}, ref = sabDe(ymd(Q.b < hoy ? Q.b : hoy) + 'T12:00:00');
+  datos.ventas.filter(v => !v.borrado && v.vendedor && fijoQ(v.vendedor) && +v.comision > 0 && new Date(v.fecha) >= Q.a && new Date(v.fecha) <= Q.b)
+    .sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)))
+    .forEach(v => { const x = acc[v.vendedor] ||= {n: v.vendedor, com: 0, vendido: 0, ventas: [], desc: 0, deuda: 0, devs: [], semanas: 0}; x.ventas.push(v); x.vendido = r2(x.vendido + (+v.total || 0)); x.com = r2(x.com + (+v.comision || 0)); });
+  Object.values(acc).forEach(x => { const d = deudaCom(x.n, ref); x.desc = r2(Math.min(d, x.com)); x.com = r2(x.com - x.desc); x.deuda = r2(Math.max(0, d - x.desc)); x.devs = devolCom().filter(z => z.n === x.n && z.sab === ymd(ref)); });
+  Object.values(acc).forEach(x => { x.q = Q; x.perQ = 'QCOM-' + Q.key + '-' + x.n; x.pagQ = yaPagoCom(x.perQ); x.falta = r2(x.com - x.pagQ); });
+  return {Q, acc};
+}
+function acumQSem(off){
   const sab0 = new Date(inicioSem(off)); sab0.setDate(sab0.getDate() + 6); sab0.setHours(12,0,0,0); const Q = quinDe(sab0), acc = {};
   for (let k = 0; k < 4; k++) { const sab = new Date(inicioSem(off - k)); sab.setDate(sab.getDate() + 6); sab.setHours(12,0,0,0);
     if (sab < Q.a || ymd(sab) < Q_DESDE) break;
