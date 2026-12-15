@@ -785,11 +785,31 @@ function pintarComisiones(){
     + `<div class="res-row"><span>Total a pagar el sábado</span><b>${money(lista.filter(p => !p.q).reduce((s,p) => s + Math.max(0, faltaCom(sab, p)), 0))}</b></div>`
     + (Object.keys(acc).length ? `<div class="res-row"><span>Quincena ${Q.lbl} (Búnker Nº1, Nº2 y Nº3)</span><b>${money(Object.values(acc).reduce((s,p) => s + Math.max(0, p.falta), 0))}</b></div>` : '')
     + `<button id="cQwa" style="width:100%;margin-top:10px">📲 Mandar quincena ${Q.lbl} por WhatsApp</button>`
+    + `<button id="cQimg" style="width:100%;margin-top:8px">🖼️ Imagen del pago de la quincena</button>`
     : '<div class="empty">Sin ventas con vendedor esta semana.</div>';
 }
 $('cPrev').onclick = () => { semOff--; pintarComisiones(); };
 $('cNext').onclick = () => { if (semOff < 0) { semOff++; pintarComisiones(); } };
 $('cList').onclick = async e => {
+  if (e.target.id === 'cQimg') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), R = []; let tot = 0;
+    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
+      const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0, d = p ? p.deuda : 0;
+      if (cat === 'bunker1') { const c = p ? p.com : 0, T = r2(c + f.total); tot += T; R.push({nom, v, nP, f, d, l: [`Comisión 2%: ${money(c)}`], tot: money(T)}); }
+      else { const c10 = r2(Math.max(0, v * 0.10 - d)), c15 = r2(Math.max(0, v * 0.15 - d)); tot += c10 + f.total; R.push({nom, v, nP, f, d, l: [`Comisión 10%: ${money(c10)}  ·  15%: ${money(c15)}`], tot: `${money(r2(c10 + f.total))} (10%) o ${money(r2(c15 + f.total))} (15%)`}); } });
+    const W = 1080, H = 300 + R.length * 300 + 170, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#c62828'; g.fillRect(0, 0, W, 170);
+    g.fillStyle = '#fff'; g.font = 'bold 54px sans-serif'; g.fillText('Pago de quincena', 50, 85); g.font = '36px sans-serif'; g.fillText(`${Q.lbl} · Búnker Nº1, Nº2 y Nº3`, 50, 140);
+    let y = 210; R.forEach(r => { g.fillStyle = '#f5f5f5'; g.beginPath(); g.roundRect ? g.roundRect(40, y, W - 80, 270, 24) : g.rect(40, y, W - 80, 270); g.fill();
+      g.fillStyle = '#111'; g.font = 'bold 42px sans-serif'; g.fillText(r.nom, 70, y + 60);
+      g.font = '34px sans-serif'; g.fillStyle = '#333'; g.fillText(`Vendió ${money(r.v)} · ${r.nP} pieza${r.nP === 1 ? '' : 's'}`, 70, y + 110);
+      g.fillText(r.l[0], 70, y + 155); g.fillText(`Fijo ${r.f.sem} semana${r.f.sem === 1 ? '' : 's'}: ${money(r.f.total)}${r.d > 0 ? `  (−${money(r.d)} venta borrada)` : ''}`, 70, y + 200);
+      g.fillStyle = '#1b7a35'; g.font = 'bold 38px sans-serif'; g.fillText('Total: ' + r.tot, 70, y + 250); y += 300; });
+    g.fillStyle = '#111'; g.fillRect(40, y, W - 80, 110); g.fillStyle = '#fff'; g.font = 'bold 44px sans-serif'; g.fillText(`Total a pagar: ${money(r2(tot))}`, 70, y + 62);
+    g.font = '26px sans-serif'; g.fillText('con 10% para Nº2 y Nº3', 70, y + 96);
+    cv.toBlob(async b => { const fl = new File([b], `pago_quincena_${Q.key}.png`, {type: 'image/png'});
+      try { if (navigator.canShare && navigator.canShare({files: [fl]})) { await navigator.share({files: [fl]}); return; } } catch(x) { if (x && x.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png');
+    return; }
   if (e.target.id === 'cQwa') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), L = [`*Pago quincena ${Q.lbl}* (Búnker Nº1, Nº2 y Nº3)`, '']; let tot = 0;
     [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
       const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0;
