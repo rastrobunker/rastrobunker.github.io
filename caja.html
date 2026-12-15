@@ -784,11 +784,21 @@ function pintarComisiones(){
       <div style="text-align:right"><b>${money(r2(p.com - p.desc))}</b>${p.desc > 0 ? `<br><span class="ob">de ${money(p.com)}</span>` : ''}<br>${pag ? '<span class="ok">✓ pagada</span>' : `${ya ? `<span class="ob">ya pagó ${money(ya)}</span><br>` : ''}<button data-com="${esc(p.n)}">Pagar${esB23(p.n) ? ' (10% o 15%)' : ' ' + money(falta)}</button> <button class="link" data-compag="${esc(p.n)}">Ya se pagó</button>`}</div></div>`; }).join('')
     + `<div class="res-row"><span>Total a pagar el sábado</span><b>${money(lista.filter(p => !p.q).reduce((s,p) => s + Math.max(0, faltaCom(sab, p)), 0))}</b></div>`
     + (Object.keys(acc).length ? `<div class="res-row"><span>Quincena ${Q.lbl} (Búnker Nº1, Nº2 y Nº3)</span><b>${money(Object.values(acc).reduce((s,p) => s + Math.max(0, p.falta), 0))}</b></div>` : '')
+    + `<button id="cQwa" style="width:100%;margin-top:10px">📲 Mandar quincena ${Q.lbl} por WhatsApp</button>`
     : '<div class="empty">Sin ventas con vendedor esta semana.</div>';
 }
 $('cPrev').onclick = () => { semOff--; pintarComisiones(); };
 $('cNext').onclick = () => { if (semOff < 0) { semOff++; pintarComisiones(); } };
 $('cList').onclick = async e => {
+  if (e.target.id === 'cQwa') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), L = [`*Pago quincena ${Q.lbl}* (Búnker Nº1, Nº2 y Nº3)`, '']; let tot = 0;
+    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
+      const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0;
+      L.push(`*${nom}*`, `Vendió ${money(v)} (${nP} pieza${nP === 1 ? '' : 's'})`);
+      if (cat === 'bunker1') { const c = p ? p.com : 0; L.push(`Comisión 2%: ${money(c)}`, `Fijo ${f.sem} semana${f.sem === 1 ? '' : 's'}: ${money(f.total)}`, `*Total: ${money(r2(c + f.total))}*`); tot += c + f.total; }
+      else { const d = p ? p.deuda : 0, c10 = r2(Math.max(0, v * 0.10 - d)), c15 = r2(Math.max(0, v * 0.15 - d)); L.push(`Comisión 10%: ${money(c10)} · 15%: ${money(c15)}`, `Fijo ${f.sem} semana${f.sem === 1 ? '' : 's'}: ${money(f.total)}`, `*Total: ${money(r2(c10 + f.total))} (10%) o ${money(r2(c15 + f.total))} (15%)*`); tot += c10 + f.total; }
+      if (p && p.deuda > 0) L.push(`(se descontó ${money(p.deuda)} de venta borrada)`); L.push(''); });
+    L.push(`*Total a pagar: ${money(r2(tot))}* (con 10% para Nº2 y Nº3)`);
+    window.open('https://wa.me/?text=' + encodeURIComponent(L.join('\n')), '_blank'); return; }
   const cp = e.target.dataset && e.target.dataset.compag;
   if (cp) { const {sab, lista} = comisionesSem(), p = lista.find(x => x.n === cp); if (!p) return; const f0 = faltaCom(sab, p);
     if (!confirm(`¿Quitar la comisión de ${cp} (${money(f0)}) porque ya se pagó y está apuntada como gasto? No se suma otra vez a los gastos.`)) return;
