@@ -319,7 +319,7 @@ for p in prod:
            (f'<a class="btn linea" href="../m/{slug(mk)}.html">Más piezas para {e(nm)}</a>' if mk in pm else ''))
     _aj = {'CR001': 1}.get(str(cod), 0)  # venta vieja de la copa (hoy COPA000) guardada como CR001
     cuerpo = f'''<div class="w"><div style="padding-top:18px">@@MIGA@@</div><div class="ficha">
-<div class="foto">{f'<img src="../f/{p["id"]}.webp" alt="{e(nombre)}" width="760" height="570">' if tiene else ''}<i class="cinta">{e(cod)}</i></div>
+<div class="foto">{f'<img src="../{idx.get(str(p["id"]), f'f/{p["id"]}.webp')}" alt="{e(nombre)}" width="760" height="570">' if tiene else ''}<i class="cinta">{e(cod)}</i></div>
 <div><h1 style="font-size:clamp(26px,5vw,36px)">{e(nombre)}</h1>{dl}
 <p id="vend" class="aviso"{'' if vend else ' hidden'}>Esta pieza ya se vendió. Escríbenos y te avisamos cuando llegue otra igual.</p>
 <a class="btn wa" href="{e(wa)}">Consultar precio por WhatsApp</a>
