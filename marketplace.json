@@ -38480,26 +38480,6 @@
     "precio": 80
    }
   ],
-  "713": [
-   {
-    "ref": "B2-1392",
-    "vendedor": "Búnker Nº2",
-    "fecha": "2026-11-05",
-    "precio": 60
-   },
-   {
-    "ref": "B3-836",
-    "vendedor": "Búnker Nº3",
-    "fecha": "2026-11-12",
-    "precio": 60
-   },
-   {
-    "ref": "GB-195",
-    "vendedor": "Gaby",
-    "fecha": "2026-12-15",
-    "precio": 60
-   }
-  ],
   "715": [
    {
     "ref": "B2-1393",
@@ -75079,6 +75059,26 @@
     "vendedor": "Maxuel",
     "fecha": "2026-12-18",
     "precio": 30
+   }
+  ],
+  "777": [
+   {
+    "ref": "B2-1392",
+    "vendedor": "Búnker Nº2",
+    "fecha": "2026-11-05",
+    "precio": 60
+   },
+   {
+    "ref": "B3-836",
+    "vendedor": "Búnker Nº3",
+    "fecha": "2026-11-12",
+    "precio": 60
+   },
+   {
+    "ref": "GB-195",
+    "vendedor": "Gaby",
+    "fecha": "2026-12-15",
+    "precio": 60
    }
   ]
  },
