@@ -191,6 +191,11 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
       <button class="link adm" id="dNueva">+ Agregar otra deuda</button>
       <ul class="list" id="aList" style="display:none"></ul>
     </details>
+    <details class="card plega" id="pPlega">
+      <summary><h2>Nos deben (préstamos)</h2><span><span class="res" id="pTotMini"></span> <span class="flecha">▾</span></span></summary>
+      <div class="ob" style="margin-top:10px">Pendiente que nos tienen que pagar</div><div class="big" id="pTot">$0</div>
+      <div id="pList"></div>
+    </details>
     <div class="card"><h2>Pagos fijos</h2><div id="fijos"></div></div>
     <div class="card">
       <h2>Registrar gasto</h2>
@@ -1023,7 +1028,17 @@ $('dNueva').onclick = async () => {
   const monto = num(prompt('Monto ($):')); if (!(monto > 0)) return;
   const f = new Date(); await guardar('gastos', {tipo: 'deuda', concepto, monto, fecha: f.toISOString(), mes: mesKey(f)});
 };
-function pintarGastos(){ pintarDeudas(); pintarFijos(); pintarComisiones(); if ($('gPer')) extrasGasto(); }
+function pintarPrestamos(){
+  const P0 = PRESTAMO_SAL, n = P0.monto / P0.cuota, qs = [];
+  for (let i = 0, p = P0.desde; i < n; i++) { qs.push(p); const [y, m] = p.slice(0,7).split('-').map(Number); p = p.endsWith('Q1') ? p.slice(0,7) + '-Q2' : mesKey(new Date(y, m, 1)) + '-Q1'; }
+  const hechas = qs.filter(p => pagado('salomon', p)), pag = hechas.length * P0.cuota, pend = P0.monto - pag;
+  const prox = qs.find(p => !pagado('salomon', p)), r = prox && rangoQuin(prox);
+  $('pTot').textContent = money(pend); $('pTotMini').textContent = money(pend);
+  $('pList').innerHTML = `<div class="deuda"><div class="top"><span class="nm">Salomón · préstamo del 18 dic</span><b>${money(pend)}</b></div>
+    <div class="bar"><i style="width:${Math.min(100, pag / P0.monto * 100)}%"></i></div>
+    <div class="who">Era ${money(P0.monto)} · pagado ${money(pag)} (${hechas.length} de ${n} cuotas de ${money(P0.cuota)})${pend === 0 ? ' · ✓ saldado' : (r ? ` · próxima cuota: ${money(P0.cuota)} el ${r.b} de ${MESES_L[r.m]} (se descuenta de su quincena)` : '')}</div></div>`;
+}
+function pintarGastos(){ pintarDeudas(); pintarPrestamos(); pintarFijos(); pintarComisiones(); if ($('gPer')) extrasGasto(); }
 
 /* ---------- aviso al teléfono (app ntfy) ---------- */
 function avisarVenta(v){
