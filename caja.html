@@ -192,8 +192,8 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
       <ul class="list" id="aList" style="display:none"></ul>
     </details>
     <details class="card plega" id="pPlega">
-      <summary><h2>Nos deben (préstamos)</h2><span><span class="res" id="pTotMini"></span> <span class="flecha">▾</span></span></summary>
-      <div class="ob" style="margin-top:10px">Pendiente que nos tienen que pagar</div><div class="big" id="pTot">$0</div>
+      <summary><h2>Préstamo a Hilario</h2><span><span class="res" id="pTotMini" style="color:var(--ok)"></span> <span class="flecha">▾</span></span></summary>
+      <div class="ob" style="margin-top:10px">Pendiente que nos tienen que pagar</div><div class="big" id="pTot" style="color:var(--ok)">$0</div>
       <div id="pList"></div>
     </details>
     <div class="card"><h2>Pagos fijos</h2><div id="fijos"></div></div>
@@ -606,7 +606,7 @@ const CATS = {
   super:     {n: 'Súper', i: '🛒'},
   salomon:   {n: 'Pago Salomón', i: '👷', fijo: 300},
   adelanto:  {n: 'Adelanto Salomón', i: '💵'},
-  prestamo:  {n: 'Préstamo a Salomón', i: '🤝'},
+  prestamo:  {n: 'Préstamo a Hilario', i: '🤝'},
   hilario:   {n: 'Pago Hilario', i: '🧑'},
   bunker1:   {n: 'Pago Búnker Nº1', i: '1️⃣', fijo: 100},
   bunker2:   {n: 'Pago Búnker Nº2', i: '2️⃣', fijo: 20},
@@ -1034,8 +1034,8 @@ function pintarPrestamos(){
   const hechas = qs.filter(p => pagado('salomon', p)), pag = hechas.length * P0.cuota, pend = P0.monto - pag;
   const prox = qs.find(p => !pagado('salomon', p)), r = prox && rangoQuin(prox);
   $('pTot').textContent = money(pend); $('pTotMini').textContent = money(pend);
-  $('pList').innerHTML = `<div class="deuda"><div class="top"><span class="nm">Salomón · préstamo del 18 dic</span><b>${money(pend)}</b></div>
-    <div class="bar"><i style="width:${Math.min(100, pag / P0.monto * 100)}%"></i></div>
+  $('pList').innerHTML = `<div class="deuda"><div class="top"><span class="nm">Hilario · préstamo del 18 dic</span><b style="color:var(--ok)">${money(pend)}</b></div>
+    <div class="bar"><i style="width:${Math.min(100, pag / P0.monto * 100)}%;background:var(--ok)"></i></div>
     <div class="who">Era ${money(P0.monto)} · pagado ${money(pag)} (${hechas.length} de ${n} cuotas de ${money(P0.cuota)})${pend === 0 ? ' · ✓ saldado' : (r ? ` · próxima cuota: ${money(P0.cuota)} el ${r.b} de ${MESES_L[r.m]} (se descuenta de su quincena)` : '')}</div></div>`;
 }
 function pintarGastos(){ pintarDeudas(); pintarPrestamos(); pintarFijos(); pintarComisiones(); if ($('gPer')) extrasGasto(); }
