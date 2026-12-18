@@ -38480,52 +38480,6 @@
     "precio": 80
    }
   ],
-  "715": [
-   {
-    "ref": "B2-1393",
-    "vendedor": "Búnker Nº2",
-    "fecha": "2026-11-05",
-    "precio": 75
-   },
-   {
-    "ref": "B3-838",
-    "vendedor": "Búnker Nº3",
-    "fecha": "2026-11-12",
-    "precio": 75
-   },
-   {
-    "ref": "GB-339",
-    "vendedor": "Gaby",
-    "fecha": "2026-12-18",
-    "precio": 75
-   }
-  ],
-  "716": [
-   {
-    "ref": "B2-1394",
-    "vendedor": "Búnker Nº2",
-    "fecha": "2026-11-05",
-    "precio": 80
-   },
-   {
-    "ref": "B3-839",
-    "vendedor": "Búnker Nº3",
-    "fecha": "2026-11-12",
-    "precio": 80
-   },
-   {
-    "ref": "MX-1164",
-    "vendedor": "Maxuel",
-    "fecha": "2026-11-24",
-    "precio": 80
-   },
-   {
-    "ref": "GB-233",
-    "vendedor": "Gaby",
-    "fecha": "2026-12-16",
-    "precio": 80
-   }
-  ],
   "721": [
    {
     "ref": "B2-962",
@@ -75061,7 +75015,7 @@
     "precio": 30
    }
   ],
-  "777": [
+  "715": [
    {
     "ref": "B2-1392",
     "vendedor": "Búnker Nº2",
@@ -75079,6 +75033,52 @@
     "vendedor": "Gaby",
     "fecha": "2026-12-15",
     "precio": 60
+   }
+  ],
+  "716": [
+   {
+    "ref": "B2-1393",
+    "vendedor": "Búnker Nº2",
+    "fecha": "2026-11-05",
+    "precio": 75
+   },
+   {
+    "ref": "B3-838",
+    "vendedor": "Búnker Nº3",
+    "fecha": "2026-11-12",
+    "precio": 75
+   },
+   {
+    "ref": "GB-339",
+    "vendedor": "Gaby",
+    "fecha": "2026-12-18",
+    "precio": 75
+   }
+  ],
+  "777": [
+   {
+    "ref": "B2-1394",
+    "vendedor": "Búnker Nº2",
+    "fecha": "2026-11-05",
+    "precio": 80
+   },
+   {
+    "ref": "B3-839",
+    "vendedor": "Búnker Nº3",
+    "fecha": "2026-11-12",
+    "precio": 80
+   },
+   {
+    "ref": "MX-1164",
+    "vendedor": "Maxuel",
+    "fecha": "2026-11-24",
+    "precio": 80
+   },
+   {
+    "ref": "GB-233",
+    "vendedor": "Gaby",
+    "fecha": "2026-12-16",
+    "precio": 80
    }
   ]
  },
