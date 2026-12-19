@@ -480,6 +480,14 @@ body.rb-sel .wa-fab{bottom:86px}
 .rb-chips .lbl{font-size:13px;color:var(--rb-mute);font-weight:600}
 .rb-chips button{border:1.5px solid var(--rb-red);background:var(--rb-card);color:var(--rb-cream);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
 .rb-chips button small{color:var(--rb-red);font-weight:800;margin-left:4px}
+.rb-chips button.on{background:var(--rb-red);color:#fff}.rb-chips button.on small{color:#fff}
+.rb-af-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.rb-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;background:var(--rb-card);border:1px solid var(--rb-line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:hidden}
+.rb-sug[hidden]{display:none}
+.rb-sug button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--rb-line);background:transparent;color:var(--rb-cream);font-size:14px;cursor:pointer}
+.rb-sug button:last-child{border-bottom:0}
+.rb-sug button small{color:var(--rb-mute);font-weight:700;white-space:nowrap}
+.rb-sug button:hover,.rb-sug button:active{background:#F3F1ED}
 .rbj{margin:14px 0 4px}
 .rbj-t{font-weight:800;font-size:16px;color:var(--rb-cream)}
 .rbj-t small{display:block;font-weight:600;font-size:12px;color:var(--rb-mute)}
@@ -536,6 +544,7 @@ body.rb-sel .wa-fab{bottom:86px}
   <div class="buscador-top">
       <div class="buscador-main">
         <input type="search" class="search-box" id="buscar" placeholder="Busca: faro Yaris 2016, bumper trasero RAV4, código…" autocomplete="off" enterkeyhint="search">
+        <div class="rb-sug" id="rbSug" hidden></div>
       </div>
   </div>
   <div class="search-drawer" id="searchDrawer">
@@ -614,6 +623,7 @@ body.rb-sel .wa-fab{bottom:86px}
     </div>
 
     <div class="nav-cats" id="navCats"></div>
+<div class="rb-chips" id="rbAfinar"></div>
 <div class="rb-chips" id="rbChips"></div>
 <div class="grid" id="productos"></div>
     <div class="no-results" id="noResults" style="display:none;">
@@ -1020,6 +1030,67 @@ function rbParecidos(lista, q){
   for (const n of [1,2,3]){ const L = lista.filter(p => rbCoincide(p, q, n)); if (L.length) return {L, nivel:n}; }
   return {L:[], nivel:0};
 }
+/* ---------- Afinar por lado y año (2026-12-19) ---------- */
+let rbAf = {q:'', lado:'', anio:''};
+function rbAfinarPintar(base){
+  const box = document.getElementById('rbAfinar'); if (!box) return;
+  if (!base || base.length < 4){ box.innerHTML = ''; return; }
+  const porAnio = rbAf.anio ? base.filter(p=>String(p.anio||'').trim()===rbAf.anio) : base;
+  const nL = porAnio.filter(p=>p.lado==='LH'||p.lado==='LH/RH').length, nR = porAnio.filter(p=>p.lado==='RH'||p.lado==='LH/RH').length;
+  const porLado = rbAf.lado ? base.filter(p=>p.lado===rbAf.lado||p.lado==='LH/RH') : base;
+  const cA = {}; porLado.forEach(p=>{ const a=String(p.anio||'').trim(); if (a) cA[a]=(cA[a]||0)+1; });
+  let anios = Object.keys(cA).sort((a,b)=>cA[b]-cA[a]).slice(0,8).sort((a,b)=>{ const x=rbRango(a)||[0,0], y=rbRango(b)||[0,0]; return x[0]-y[0] || x[1]-y[1]; });
+  if (rbAf.anio && !anios.includes(rbAf.anio)) anios.unshift(rbAf.anio);
+  const bt = (k,v,t,n,on) => `<button type="button" class="${on?'on':''}" onclick="rbAfinar('${k}','${String(v).replace(/['"<>\\]/g,'')}')">${t}${n!=null?` <small>${n}</small>`:''}</button>`;
+  let h = '';
+  if ((nL && nR) || rbAf.lado) h += `<div class="rb-af-fila"><span class="lbl">Lado:</span>${bt('lado','','Todos',null,!rbAf.lado)}${bt('lado','LH','Izquierdo',nL,rbAf.lado==='LH')}${bt('lado','RH','Derecho',nR,rbAf.lado==='RH')}</div>`;
+  if (anios.length > 1 || rbAf.anio) h += `<div class="rb-af-fila"><span class="lbl">Año:</span>${bt('anio','','Todos',null,!rbAf.anio)}${anios.map(a=>bt('anio',a,a.replace(/[<>]/g,''),cA[a]||0,rbAf.anio===a)).join('')}</div>`;
+  box.innerHTML = h;
+}
+function rbAfinar(k,v){ rbAf[k] = rbAf[k]===v ? '' : v; if (typeof mostrar==='function') mostrar(); }
+/* ---------- Guardar lo que buscan y no encuentran (2026-12-19) ---------- */
+const RB_BUSQ_URL = 'https://firestore.googleapis.com/v1/projects/rastrobunker-caja/databases/(default)/documents/busquedas?key=AIzaSyDmVL8mLvzjWr69Ab-s8Lf0A-H_JtWaTXk';
+const rbAnotadas = new Set(); let rbAnotT = null;
+function rbAnotarSinResultado(q, nParecidos){
+  if (q.length < 3) return;
+  try { if (typeof SINPRECIOS !== 'undefined' && !SINPRECIOS) return; } catch(e){}
+  clearTimeout(rbAnotT);
+  rbAnotT = setTimeout(function(){
+    const i = document.getElementById('buscar'); if (!i || i.value.trim().toLowerCase() !== q) return;
+    const k = RB_NORM(q).replace(/\s+/g,' '); if (rbAnotadas.has(k)) return; rbAnotadas.add(k);
+    try { fetch(RB_BUSQ_URL, {method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
+      body: JSON.stringify({fields:{q:{stringValue:q.slice(0,120)}, parecidos:{integerValue:String(nParecidos)}, fecha:{timestampValue:new Date().toISOString()}}})}).catch(function(){}); } catch(e){}
+  }, 3000);
+}
+/* ---------- Sugerencias al escribir (2026-12-19) ---------- */
+let rbSugSel = null; let rbSugL = [];
+const rbTit = s => String(s||'').split(' ').map(w => (/\d/.test(w) || w.length <= 3) ? w.toUpperCase() : (w === w.toUpperCase() ? w.charAt(0) + w.slice(1).toLowerCase() : w)).join(' ');
+function rbSugPintar(){
+  const i = document.getElementById('buscar'), box = document.getElementById('rbSug'); if (!i || !box) return;
+  const v = i.value.toLowerCase(), U = window.__rbUlt;
+  if (document.activeElement !== i || v.trim().length < 2 || (rbSugSel && rbSugSel.t === v) || !U || U.q !== v){ box.hidden = true; return; }
+  const g = new Map();
+  for (const p of U.res){ if (p.vendido) continue; const m = RB_NORM(p.marca).trim(), mo = RB_NORM(p.modelo).trim(); const k = p.categoria+'|'+m+'|'+mo;
+    const o = g.get(k); if (o) o.n++; else g.set(k,{p,n:1,m,mo}); }
+  rbSugL = [...g.values()].sort((a,b)=>b.n-a.n).slice(0,6);
+  if (rbSugL.length < 2){ box.hidden = true; return; }
+  box.innerHTML = rbSugL.map((x,j)=>`<button type="button" onpointerdown="event.preventDefault()" onclick="rbSugElegir(${j})"><span>${catNom(x.p.categoria)} ${rbTit(x.p.marca)} ${rbTit(x.p.modelo)}</span><small>${x.n}</small></button>`).join('');
+  box.hidden = false;
+}
+function rbSugElegir(j){
+  const x = rbSugL[j]; const i = document.getElementById('buscar'); if (!x || !i) return;
+  const t = `${catNom(x.p.categoria)} ${rbTit(x.p.marca)} ${rbTit(x.p.modelo)}`;
+  rbSugSel = {t: t.toLowerCase(), c: x.p.categoria, m: x.m, mo: x.mo};
+  i.value = t; document.getElementById('rbSug').hidden = true; i.blur();
+  if (typeof mostrar==='function') mostrar();
+}
+(function(){
+  const i = document.getElementById('buscar'), box = document.getElementById('rbSug'); if (!i || !box) return;
+  i.addEventListener('input', ()=>setTimeout(rbSugPintar,0));
+  i.addEventListener('focus', ()=>setTimeout(rbSugPintar,0));
+  i.addEventListener('blur', ()=>setTimeout(()=>{ box.hidden = true; },150));
+  i.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key==='Escape') box.hidden = true; });
+})();
 /* ---------- selección ---------- */
 let rbSelMode = false; let rbSel = [];
 rbSel = [];
@@ -1442,15 +1513,27 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
         (!lado || p.lado === lado || (p.lado === "LH/RH" && (lado === "LH" || lado === "RH"))) &&
         (!p.vendido || adminMode || esCodigoBuscado(p)) &&
         (!estadoV || (estadoV === "vendidas" ? !!p.vendido : !p.vendido));
-    let resultado = productos.filter(p => (rbCoincide(p, busqueda) || esCodigoBuscado(p)) && otrosFiltros(p));
+    // Sugerencia elegida: pieza + marca + modelo exactos (2026-12-19)
+    const sugF = (typeof rbSugSel !== "undefined" && rbSugSel && rbSugSel.t === busqueda) ? rbSugSel : null;
+    let resultado = productos.filter(p => (sugF ? (p.categoria === sugF.c && RB_NORM(p.marca).trim() === sugF.m && RB_NORM(p.modelo).trim() === sugF.mo) : (rbCoincide(p, busqueda) || esCodigoBuscado(p))) && otrosFiltros(p));
+    const nExacto = resultado.length;
     // Buscador inteligente (2026-12-17): si no hay nada exacto, lo más parecido; y avisa qué palabra corrigió
     const qLimpia = busqueda.trim();
     let rbNota = "";
-    if (qLimpia && !resultado.length && !mRef) {
+    if (qLimpia && !resultado.length && !mRef && !sugF) {
       const f = rbParecidos(productos.filter(otrosFiltros), busqueda);
       if (f.L.length) { resultado = f.L; rbNota = "no hay exacto, te muestro lo más parecido"; }
     }
-    if (qLimpia) { const fx = rbParse(qLimpia).fix; if (fx.length) rbNota = (rbNota ? rbNota + " · " : "") + "buscando " + fx.map(x => "“" + x[1] + "”").join(", "); }
+    if (qLimpia && !sugF) { const fx = rbParse(qLimpia).fix; if (fx.length) rbNota = (rbNota ? rbNota + " · " : "") + "buscando " + fx.map(x => "“" + x[1] + "”").join(", "); }
+    // Lo que buscan y no encuentran queda guardado para saber qué piezas traer (2026-12-19)
+    if (qLimpia && !nExacto && !sugF && !mRef && !adminMode) rbAnotarSinResultado(qLimpia, resultado.length);
+    // Afinar por lado y año (2026-12-19)
+    if (qLimpia !== rbAf.q) rbAf = { q: qLimpia, lado: "", anio: "" };
+    const baseAf = resultado;
+    if (qLimpia && rbAf.lado) resultado = resultado.filter(p => p.lado === rbAf.lado || p.lado === "LH/RH");
+    if (qLimpia && rbAf.anio) resultado = resultado.filter(p => String(p.anio || "").trim() === rbAf.anio);
+    rbAfinarPintar(qLimpia ? baseAf : []);
+    window.__rbUlt = { q: busqueda, res: resultado };
 
     // Pantalla de selección por categoría: sin búsqueda ni categoría elegida
     // no se listan las piezas de una — se guardan agrupadas y el usuario
