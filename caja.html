@@ -542,6 +542,9 @@ $('vCod').addEventListener('input', () => {
   const ya = datos.ventas.some(v => v.codigo === c && !v.parteK && !v.borrado);
   h.textContent = `Precio de lista ${money(p[1])}` + (p[2] || ya ? ' · ya figura como vendida' : '');
   if (p[2] || ya) h.className = 'hint warn';
+  if (!PARTES[c]) vendidasDe(c).then(n => { if (normCod($('vCod').value) !== c) return; const cant = CAT_CANT[c] || 1;
+    if (n >= cant) { h.textContent = '🚫 YA VENDIDA: no se puede apuntar otra vez. Si hay un error, corrige la venta anterior con ✏️ Editar.'; h.className = 'hint warn'; }
+    else if (cant > 1) h.textContent += ` · quedan ${cant - n} de ${cant}`; });
 });
 $('vNom').addEventListener('input', () => delete $('vNom').dataset.auto);
 $('vCant').addEventListener('input', () => { if (/^EN\d/.test(normCod($('vCod').value))) $('vCod').dispatchEvent(new Event('input')); });
@@ -587,13 +590,17 @@ $('vBtn').onclick = async () => {
   if (!vPago) return alert('Elige la forma de pago: Efectivo, Transferencia o Yappy.');
   if (!vOrig && !confirm('No marcaste cómo llegó el cliente (Instagram, Facebook, TikTok…). ¿Guardar igual?')) return;
   if (!$('vCli').value.trim() && !confirm('No escribiste el nombre del cliente. ¿Guardar igual?')) return;
-  const repetidas = [];
-  for (const p of piezas) { if (!p.codigo || p.sinInventario || p.parteK) continue;
-    const ya = await yaVendida(p.codigo), hoyMismo = datos.ventas.find(v => v.codigo === p.codigo && !v.borrado && Date.now() - new Date(v.creado || v.fecha) < 3 * 864e5);
-    if (ya || hoyMismo) {
-      if (!confirm(`⚠ OJO: la pieza ${p.codigo} ya está apuntada como vendida${hoyMismo ? ` (${money(hoyMismo.total)}, ${fechaHora(hoyMismo.creado || hoyMismo.fecha)})` : ''}.\n\nSi la estás apuntando otra vez por error, toca CANCELAR y corrige la venta anterior con ✏️ Editar.\n\nToca ACEPTAR solo si es otra unidad distinta.`)) return;
-      repetidas.push(p.codigo);
-    } }
+  const repetidas = [], pide = {};
+  for (const p of piezas) { if (p.codigo && !p.sinInventario && !p.parteK && CAT[p.codigo] && !/^EN\d/.test(p.codigo)) pide[p.codigo] = (pide[p.codigo] || 0) + (p.cantidad || 1); }
+  for (const c in pide) {
+    const cant = CAT_CANT[c] || 1, n = await vendidasDe(c);
+    if (n + pide[c] > cant) {
+      const msg = n >= cant ? BLOQ(c) : `🚫 De la pieza ${c} solo queda${cant - n === 1 ? '' : 'n'} ${cant - n}. Estás apuntando ${pide[c]}.`;
+      if (!dueno) { $('vHint').textContent = msg.split('\n')[0]; $('vHint').className = 'hint warn'; return alert(msg); }
+      if (!confirm(msg + '\n\n(Eres el dueño: toca ACEPTAR solo si el catálogo está mal y la pieza de verdad está aquí.)')) return;
+      repetidas.push(c);
+    }
+  }
   $('vBtn').disabled = true; $('vAdd').disabled = true;
   const hechas = [];
   try {
@@ -1180,6 +1187,12 @@ function avisarCambio(titulo, txt){
   ntfy(q, txt + '\nPor: ' + porQuien());
 }
 /* ¿Ya está apuntada como vendida? Mira la lista pública de vendidos (todas las cuentas), no solo las ventas que ve este usuario */
+async function vendidasDe(c){
+  let n = 0;
+  try { const d = await getDoc(doc(fs, 'vendidos', c)); n = d.exists() ? parseInt(d.data().unidades || 0, 10) : 0; } catch (e) { n = (VEND && VEND[c]) || 0; }
+  return Math.max(0, n - (({CR001: 1})[c] || 0));
+}
+const BLOQ = c => `🚫 La pieza ${c} ya está vendida. No se puede vender dos veces la misma pieza.\n\nSi la venta anterior tiene un error, corrígela con ✏️ Editar. Si el cliente la devolvió, márcala con ↩ Devolución. Después sí puedes apuntarla.`;
 async function yaVendida(c, ignorar){
   if (!c || !CAT[c] || /^EN\d/.test(c)) return null;
   let n = 0;
@@ -1213,7 +1226,7 @@ $('eOk').onclick = async () => {
   if (vend !== (r.vendedor || '')) cambios.vendedor = [r.vendedor || '', vend];
   if (!Object.keys(cambios).length) return alert('No cambiaste nada.');
   const nuevoEnCat = codigo && CAT[codigo] && !r.parteK;
-  if (cambios.codigo && nuevoEnCat) { const ya = await yaVendida(codigo); if (ya && !confirm(`⚠ La pieza ${codigo} ya está apuntada como vendida. ¿Seguro que es esa?`)) return; }
+  if (cambios.codigo && nuevoEnCat && !/^EN\d/.test(codigo)) { const ya = await yaVendida(codigo); if (ya) { if (!dueno) return alert(BLOQ(codigo)); if (!confirm(BLOQ(codigo) + '\n\n(Eres el dueño: ACEPTAR solo si el catálogo está mal.)')) return; } }
   $('eOk').disabled = true;
   try {
     const patch = {nombre, total, pago, ...datosVend(vend, total, vend === r.vendedor ? r.comPct : undefined, codigo)};
@@ -1248,12 +1261,12 @@ function novedades(){
     '📂 <b>Ya tienes la pestaña Papelera.</b> Ahí queda para siempre todo lo borrado y devuelto, y abajo el <b>Historial de cambios</b> con quién cambió qué y por qué.',
     '✏️ <b>Editar:</b> un solo botón para corregir número, precio, vendedor o forma de pago. Hay que escribir por qué.',
     '↩ <b>Devolución:</b> si el cliente devuelve la pieza, toca Devolución. Sale de las ventas y la pieza vuelve a estar disponible.',
-    '⚠ <b>Pieza repetida:</b> si alguien apunta una pieza que ya está vendida, la caja avisa antes de guardar y le llega un aviso al dueño.'
+    '🚫 <b>Pieza ya vendida:</b> la caja no deja venderla otra vez (ni a ti ni a Hilario). Si la venta anterior está mal, se corrige con Editar o Devolución.'
   ] : [
     '🚫 <b>Ya no hay botón Borrar.</b>',
     '✏️ <b>Si te equivocaste:</b> toca <b>Editar</b> en la venta, corrige (número, precio, vendedor o pago) y escribe por qué te equivocaste.',
     '↩ <b>Si el cliente devolvió la pieza:</b> toca <b>Devolución</b> y escribe el motivo. La pieza vuelve a salir disponible.',
-    '⚠ <b>No apuntes la misma pieza dos veces.</b> Si la pieza ya está vendida, la caja te avisa antes de guardar. Si es un error, toca Cancelar y usa Editar.',
+    '🚫 <b>Una pieza vendida no se puede vender otra vez.</b> La caja no te deja guardarla. Si la venta anterior tiene un error, corrígela con Editar.',
     '📝 <b>Todo cambio queda guardado</b> con tu nombre, la hora y el motivo, y le llega un aviso al dueño.'
   ];
   $('novBox').innerHTML = `<h2>📢 Novedades en la caja</h2><div class="ob">Cambios desde el 19 de diciembre</div>${L.map(x => `<div style="padding:10px 0;border-top:1px solid var(--line)">${x}</div>`).join('')}<button class="btn" id="novOk">Entendido</button>`;
