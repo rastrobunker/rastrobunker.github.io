@@ -1252,7 +1252,7 @@ function pintarHist(){
     + (h.nota ? `<div class="nota">“${esc(h.nota)}”</div>` : '') + `<div class="who">${fechaHora(h.en)} · ${esc(quien(h.por))}</div></div><span class="amt">${money(r.total ?? r.monto)}</span></li>`).join('')
     : '<li class="empty">Sin cambios todavía.</li>';
 }
-const NOV_KEY = 'rb-novedades-19dic';
+const NOV_KEY = 'rb-novedades-19dic-b';
 function novedades(){
   if (dueno) return; try { if (localStorage.getItem(NOV_KEY + yo)) return; } catch (e) {}
   if (new Date() < new Date('2026-12-19T00:00:00-05:00')) return;
