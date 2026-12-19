@@ -827,7 +827,6 @@ function rbReintentar(el){if(el.dataset.r){rbFin();return;}var s=document.create
 const RB_NORM = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const RB_SIN = [
   ['Lámpara Delantera',['lampara delantera','luz delantera','faro delantero','faros delanteros','faro','faros','foco','focos','farola','farolas','optica','opticas','headlight','lampara de frente']],
-  ['Admisión de Aire',['admision','admisión','toma de aire','filtro de aire','caja de filtro','caja del filtro','ducto de aire','resonador','multiple de admision','múltiple de admisión','multiple','manifold','airbox']],
   ['Reflector de Defensa Trasera',['reflector','reflectores','ojo de gato','ojos de gato','catadioptrico','reflectivo','reflectivos','reflector de defensa','reflector trasero','luz de defensa']],
   ['Lámpara Trasera',['lampara trasera','lamparas traseras','luz trasera','luces traseras','stop','stops','calavera','calaveras','piloto','pilotos','taillight','farol trasero']],
   ['Defensa Delantera',['defensa delantera','bumper delantero','bomper delantero','parachoque delantero','parachoques delantero','paragolpe delantero','fascia delantera','bumper de frente','defensa de frente']],
@@ -838,14 +837,14 @@ const RB_SIN = [
   ['Guardafango',['guardafango','guardafangos','guardabarro','guardabarros','salpicadera','salpicaderas','aleta','aletas','fender','tapabarro']],
   ['Parrilla',['parrilla','parrillas','rejilla','grill','grille','mascara','mascarilla','careta']],
   ['Halógenas / Faros antiniebla',['halogena','halogenas','alogena','alogenas','antiniebla','neblinero','neblineros','exploradora','exploradoras','faro antiniebla','fog']],
-  ['Cover de Alógena',['cover','covers','marco de halogena','tapa de halogena','bisel','moldura de halogena','cover de halogena']],
+  ['Cover de Alógena',['cover','covers','cover de alogena','covers de alogena','cover alogena','tapa de alogena','marco de alogena','bisel de alogena','cover de neblinero','covers de neblinero','cover de exploradora','cover de antiniebla','tapa de neblinero','marco de neblinero','cover de halogenas','covers de halogena','marco de halogena','tapa de halogena','bisel','moldura de halogena','cover de halogena']],
   ['Retrovisor',['retrovisor','retrovisores','espejo','espejos','retro','vidrio de retrovisor']],
   ['Puerta',['puerta','puertas','door']],
   ['Vidrio',['vidrio','vidrios','cristal','cristales','ventana','ventanas','ventanilla','ventanillas','vidrio de puerta','vidrio trasero','parabrisas trasero','medallon','quarter']],
   ['Tapa de Baúl',['compuerta','compuertas','tapa de baul','tapa baul','baul','maletero','cajuela','porton','porton trasero','quinta puerta','tapa trasera','tailgate']],
   ['Estribo',['estribo','estribos','pisadera','pisaderas','rolling board','stribo']],
   ['Flare',['flare','flares','moldura de guardafango','arco de guardafango','extension de guardafango','fender flare']],
-  ['Cubrepolvo',['cubrepolvo','cubrepolvos','guardapolvo','forro','tolva','lodera','loderas','forro de guardafango']],
+  ['Cubrepolvo',['cubrepolvo','cubrepolvos','guardapolvo','forro','lodera','loderas','forro de guardafango']],
   ['Marco de Radiador',['marco de radiador','marco radiador','soporte de radiador','panel frontal','frente','alma']],
   ['Ventilador',['ventilador','ventiladores','electroventilador','abanico','abanicos','fan']],
   ['Copa',['copa','copas','tapacubo','tapacubos','tapa de rin','embellecedor']],
@@ -854,53 +853,172 @@ const RB_SIN = [
   ['Moldura de Puerta',['moldura de puerta','molduras de puerta','moldura puerta','moldura lateral','moldura de costado','moldura de la puerta']],
   ['Moldura Delantera',['moldura delantera','molduras delanteras','moldura de defensa delantera','moldura de capo','moldura de capó','moldura tapa de motor']],
   ['Moldura Trasera',['moldura trasera','molduras traseras','moldura de defensa trasera','difusor','difusor trasero']],
-  ['Moldura Delantera',['moldura delantera','molduras delanteras','moldura de defensa delantera','moldura cromada','moldura de defensa']],
+  ['Moldura Delantera',['moldura delantera','molduras delanteras','moldura de defensa delantera','moldura de defensa']],
   ['Soporte de Defensa',['soporte de defensa','base de defensa']],
   ['Depósito de Agua',['deposito de agua','depositos de agua','tanque de agua','tanque de limpiaparabrisas','deposito de limpiaparabrisas','reservorio','envase de agua','botella de agua']],
+  ['Moldura Cromada',['moldura cromada','molduras cromadas','cromado','cromados','cromo','cromos','moldura de cromo','franja cromada']],
+  ['Moldura de Parabrisas',['moldura de parabrisas','rejilla de parabrisas','cowl','bandeja de parabrisas','torpedo','rejilla de limpiaparabrisas']],
+  ['Moldura Interior de Baúl',['moldura interior de baul','moldura de baul','moldura de maletero','moldura de cajuela','cover de maletero','cover de baul','tapiceria de baul','tapiceria de compuerta']],
+  ['Refuerzo Delantero',['refuerzo delantero','refuerzo de defensa delantera','alma delantera','viga delantera','barra de impacto delantera']],
+  ['Refuerzo Trasero',['refuerzo trasero','refuerzo de defensa trasera','alma trasera','viga trasera','barra de impacto trasera']],
+  ['Absorbedor de Impacto',['absorbedor','absorbedor de impacto','foam','espuma','espuma de defensa','foam de defensa']],
+  ['Tapa Superior de Radiador',['tapa superior de radiador','tapa de radiador','cubierta de radiador','tapa superior']],
+  ['Protector Inferior',['protector inferior','pechera','cubre carter','cubrecarter','protector de motor','protector de carter','bandeja de motor']],
+  ['Latón / Panel Trasero',['laton','latones','panel trasero','lamina trasera','latoneria']],
+  ['Deflector de Aire de Radiador',['deflector','deflectores','deflector de radiador','ducto de radiador','guia de aire','conducto de aire']],
+  ['Extensión de Defensa Delantera',['extension de defensa delantera','esquinero delantero','punta de defensa delantera']],
+  ['Extensión de Defensa Trasera',['extension de defensa trasera','esquinero trasero','punta de defensa trasera','esquinero','esquineros']],
+  ['Tapicería de Puerta',['tapiceria de puerta','forro de puerta','panel de puerta interior','tapiceria']],
+  ['Mofle',['mofle','mofles','silenciador','tubo de escape']],
+  ['Tablero',['tablero','dashboard','consola']],
+  ['Asiento',['asiento','asientos','silla','sillas']],
+  ['Amortiguador',['amortiguador','amortiguadores']],
+  ['Disco de freno',['disco de freno','discos de freno','disco','discos','rotor','rotores']],
+  ['Spoiler Trasero',['spoiler trasero','aleron','alerón']],
+  ['Cerradura de Puerta',['cerradura','chapa de puerta','cerradura de puerta']],
+  ['Admisión de Aire',['admision','admisión','toma de aire','filtro de aire','caja de filtro','caja del filtro','ducto de aire','resonador','multiple de admision','múltiple de admisión','multiple','manifold','airbox']],
 ];
-const RB_GEN = {defensa:['Defensa Delantera','Defensa Trasera'],bumper:['Defensa Delantera','Defensa Trasera'],bomper:['Defensa Delantera','Defensa Trasera'],parachoque:['Defensa Delantera','Defensa Trasera'],parachoques:['Defensa Delantera','Defensa Trasera'],defensas:['Defensa Delantera','Defensa Trasera'],lampara:['Lámpara Delantera','Lámpara Trasera'],lamparas:['Lámpara Delantera','Lámpara Trasera'],luz:['Lámpara Delantera','Lámpara Trasera'],luces:['Lámpara Delantera','Lámpara Trasera'],moldura:['Moldura Delantera','Moldura Trasera','Moldura Inferior','Defensa Delantera Inferior','Defensa Trasera Inferior'],molduras:['Moldura Delantera','Moldura Trasera','Moldura Inferior','Defensa Delantera Inferior','Defensa Trasera Inferior'],mlddel:['Moldura Delantera','Moldura Inferior','Defensa Delantera Inferior'],mldtra:['Moldura Trasera','Moldura Inferior','Defensa Trasera Inferior'],inferior:['Defensa Delantera Inferior','Defensa Trasera Inferior'],inferiores:['Defensa Delantera Inferior','Defensa Trasera Inferior'],mldinf:['Moldura Delantera','Moldura Trasera','Moldura Inferior','Defensa Delantera Inferior','Defensa Trasera Inferior'],mldinfdel:['Moldura Delantera','Moldura Inferior','Defensa Delantera Inferior'],mldinftra:['Moldura Trasera','Moldura Inferior','Defensa Trasera Inferior']};
+/* Buscador inteligente (2026-12-17): entiende pieza + marca + modelo + lado + año como habla el cliente,
+   corrige errores de escritura, ignora palabras de relleno y ordena por lo más parecido. */
+const RB_MOLD = ['Moldura Delantera','Moldura Trasera','Moldura de Puerta','Moldura Cromada','Moldura de Parabrisas','Moldura Interior de Baúl','Moldura Inferior','Defensa Delantera Inferior','Defensa Trasera Inferior'];
+const RB_GEN = {defensa:['Defensa Delantera','Defensa Trasera'],bumper:['Defensa Delantera','Defensa Trasera'],bomper:['Defensa Delantera','Defensa Trasera'],bumpers:['Defensa Delantera','Defensa Trasera'],parachoque:['Defensa Delantera','Defensa Trasera'],parachoques:['Defensa Delantera','Defensa Trasera'],defensas:['Defensa Delantera','Defensa Trasera'],fascia:['Defensa Delantera','Defensa Trasera'],
+  lampara:['Lámpara Delantera','Lámpara Trasera'],lamparas:['Lámpara Delantera','Lámpara Trasera'],luz:['Lámpara Delantera','Lámpara Trasera'],luces:['Lámpara Delantera','Lámpara Trasera'],
+  moldura:RB_MOLD,molduras:RB_MOLD,mldinf:RB_MOLD,
+  mlddel:['Moldura Delantera','Moldura Cromada','Moldura Inferior','Defensa Delantera Inferior'],mldtra:['Moldura Trasera','Moldura Inferior','Defensa Trasera Inferior'],
+  inferior:['Defensa Delantera Inferior','Defensa Trasera Inferior'],inferiores:['Defensa Delantera Inferior','Defensa Trasera Inferior'],
+  mldinfdel:['Moldura Delantera','Moldura Inferior','Defensa Delantera Inferior'],mldinftra:['Moldura Trasera','Moldura Inferior','Defensa Trasera Inferior'],
+  refuerzo:['Refuerzo Delantero','Refuerzo Trasero'],refuerzos:['Refuerzo Delantero','Refuerzo Trasero'],alma:['Refuerzo Delantero','Refuerzo Trasero','Marco de Radiador'],
+  extension:['Extensión de Defensa Delantera','Extensión de Defensa Trasera'],tolva:['Tapa Superior de Radiador','Tolva','Cubrepolvo'],tolvas:['Tapa Superior de Radiador','Tolva','Cubrepolvo'],
+  radiador:['Marco de Radiador','Tapa Superior de Radiador','Ventilador','Deflector de Aire de Radiador','Depósito de Agua']};
 const RB_LADO = {izquierdo:'LH',izquierda:'LH',izq:'LH',lh:'LH',chofer:'LH',conductor:'LH',piloto_:'LH',derecho:'RH',derecha:'RH',der:'RH',rh:'RH',pasajero:'RH',copiloto:'RH'};
-const RB_STOP = new Set(['de','del','la','el','los','las','para','mi','un','una','carro','auto','carros','pieza','piezas','y','con','al','busco','tienen','tiene','hay','se','me','que','lo']);
-const RB_FRASES = []; RB_SIN.forEach(([cat,l])=>l.forEach(f=>RB_FRASES.push([RB_NORM(f),cat]))); RB_FRASES.sort((a,b)=>b[0].length-a[0].length);
+const RB_STOP = new Set(['de','del','la','el','los','las','para','pa','mi','un','una','unos','unas','carro','auto','autos','carros','vehiculo','pieza','piezas','repuesto','repuestos','y','con','al','busco','buscando','tienen','tiene','tienes','tendra','tendran','hay','se','me','que','lo','lado','parte','en','por','favor','quiero','necesito','ocupo','venden','vende','precio','cuanto','cuesta','modelo','ano','anos','marca','su','sus','este','esta','ese','esa','eso','o','a','usado','usada','usados','usadas','buen','bueno','buena','hola','disponible','tipo','juego','par']);
+const RB_COND = {original:'org',originales:'org',org:'org',oem:'org',generico:'gen',generica:'gen',genericos:'gen',genericas:'gen',gen:'gen',alterno:'gen',alterna:'gen',replica:'gen',nuevo:'new',nueva:'new',nuevos:'new',nuevas:'new',new:'new'};
+/* Otros nombres de modelos y marcas que usa la gente */
+const RB_MODALT = {morning:['picanto'],picanto:['morning'],pegas:['soluto'],soluto:['pegas'],starex:['h1','h 1'],h1:['starex'],chevy:['chevrolet'],vw:['volkswagen'],volkswagen:['vw'],benz:['mercedes'],mercedes:['benz'],mb:['mercedes'],
+  vigo:['hilux'],revo:['hilux'],dmax:['d max','d-max'],landcruiser:['land cruiser'],prado:['land cruiser prado','prado'],grandi10:['grand i10'],i10:['i10','i 10'],xtrail:['x trail','x-trail'],frontier:['np300','navara'],np300:['frontier','navara'],navara:['frontier','np300']};
+const RB_CANON = {halogena:'alogena',halogenas:'alogenas',halojena:'alogena',alojena:'alogena',bomper:'bumper',bompers:'bumpers',lampra:'lampara',lamaparas:'lamparas',farola:'faro',farolas:'faros',stoplight:'stop',parila:'parrilla',parilas:'parrillas',parrila:'parrilla',bonper:'bumper',bumpe:'bumper',defenza:'defensa',defenzas:'defensas',lanpara:'lampara',lanparas:'lamparas',retrovisol:'retrovisor',gardafango:'guardafango',guarda:'guardafango',capot:'capo'};
+const RB_POS = {delantera:'del',delantero:'del',delanteras:'del',delanteros:'del',frontal:'del',adelante:'del',trasera:'tra',trasero:'tra',traseras:'tra',traseros:'tra',atras:'tra',posterior:'tra'};
+const RB_FRASES = []; RB_SIN.forEach(([cat,l])=>l.forEach(f=>RB_FRASES.push([' '+RB_NORM(f).split(' ').map(w=>RB_CANON[w]||w).join(' ')+' ',cat]))); RB_FRASES.sort((a,b)=>b[0].length-a[0].length);
+/* ---------- vocabulario para corregir errores de escritura ---------- */
+/* Modelos que se venden en Panamá: aunque no estén en el catálogo, no se "corrigen" a otra palabra (march no es marco) */
+const RB_MODELOS = 'march versa sentra tiida note kicks almera patrol pathfinder murano qashqai xtrail frontier navara urvan sunny yaris corolla camry prius sienna hilux fortuner prado tacoma tundra rush raize agya avanza innova hiace picanto morning rio soluto pegas cerato forte k3 k5 optima sportage sorento seltos sonet stonic carnival mohave accent elantra sonata tucson creta venue kona santa palisade starex i10 grand swift dzire ertiga vitara jimny celerio alto ciaz baleno civic city fit crv hrv pilot odyssey accord demio mazda bt50 cx5 cx3 cx30 outlander montero mirage lancer l200 asx eclipse ranger explorer escape edge territory bronco everest onix spark aveo captiva tracker groove beat sail cruze jetta gol polo tiguan amarok virtus renegade compass wrangler cherokee patriot duster logan kwid sandero tantos dmax mux tiggo coolray emgrand';
+let rbVoc = null, rbVocN = -1;
+function rbVocab(){
+  const L = (typeof productos!=='undefined' && productos) || [];
+  if (rbVoc && rbVocN === L.length) return rbVoc;
+  const m = new Map(); const add = (w,n) => { if (w.length>=3 && !/\d/.test(w)) m.set(w,(m.get(w)||0)+(n||1)); };
+  const pal = s => RB_NORM(s).replace(/[^a-z0-9 ]+/g,' ').split(' ');
+  RB_FRASES.forEach(([f])=>f.trim().split(' ').forEach(w=>add(w,50)));
+  [RB_GEN,RB_LADO,RB_COND,RB_MODALT,RB_POS,RB_CANON].forEach(o=>Object.keys(o).forEach(w=>add(w,50)));
+  RB_STOP.forEach(w=>add(w,50));
+  RB_MODELOS.split(' ').forEach(w=>add(w,20));
+  for (const p of L){ pal(`${p.marca} ${p.modelo}`).forEach(w=>add(w,3)); pal(`${p.categoria} ${p.alias||''}`).forEach(w=>add(w,1)); }
+  rbVoc = m; rbVocN = L.length; return m;
+}
+function rbDist(a,b,max){ // Damerau-Levenshtein con tope
+  if (Math.abs(a.length-b.length)>max) return max+1;
+  const d=[]; for (let i=0;i<=a.length;i++){ d[i]=[i]; } for (let j=0;j<=b.length;j++) d[0][j]=j;
+  for (let i=1;i<=a.length;i++){ let mn=99; for (let j=1;j<=b.length;j++){ const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if (i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+    if (d[i][j]<mn) mn=d[i][j]; } if (mn>max) return max+1; }
+  return d[a.length][b.length];
+}
+function rbCorregir(w){
+  if (w.length<4 || /[^a-z]/.test(w)) return w;
+  const V = rbVocab(); if (V.has(w)) return w;
+  for (const k of V.keys()) if (k.startsWith(w)) return w;      // todavía escribiendo: "yar" -> yaris
+  if (w.endsWith('es') && V.has(w.slice(0,-2))) return w.slice(0,-2);
+  if (w.endsWith('s') && V.has(w.slice(0,-1))) return w.slice(0,-1);
+  const max = w.length>=7 ? 2 : 1; let best = w, bd = max+1, bn = 0;
+  for (const [k,n] of V){ if (Math.abs(k.length-w.length)>max) continue; if (k[0]!==w[0] && max<2) continue;
+    const d = rbDist(w,k,max); if (d<bd || (d===bd && n>bn)){ best=k; bd=d; bn=n; } }
+  return bd<=max ? best : w;
+}
 let rbQCache = {q:null};
 function rbParse(q){
   if (rbQCache.q === q) return rbQCache.r;
-  let s = ' ' + RB_NORM(q).replace(/[^a-z0-9#\-\/ ]+/g,' ').replace(/\s+/g,' ') + ' ';
+  const fix = [];
+  let s = RB_NORM(q).replace(/[^a-z0-9#\-\/ ]+/g,' ').replace(/\s+/g,' ').trim();
+  s = s.split(' ').map(w=>{ let c = RB_CANON[w] || w; const k = rbCorregir(c); if (k!==c){ fix.push([w,k]); c=k; } return RB_CANON[c] || c; }).join(' ');
+  s = ' ' + s + ' ';
   s = s.split(' molduras delanteras ').join(' mlddel ').split(' moldura delantera ').join(' mlddel ').split(' molduras traseras ').join(' mldtra ').split(' moldura trasera ').join(' mldtra ').split(' moldura de defensa delantera ').join(' mlddel ').split(' moldura de defensa trasera ').join(' mldtra ').split(' moldura de defensa ').join(' moldura ');
   s = s.split(' molduras inferiores delanteras ').join(' mldinfdel ').split(' moldura inferior delantera ').join(' mldinfdel ').split(' molduras inferiores traseras ').join(' mldinftra ').split(' moldura inferior trasera ').join(' mldinftra ').split(' molduras inferiores ').join(' mldinf ').split(' moldura inferior ').join(' mldinf ');
   s = s.split(' defensas inferiores ').join(' inferior ').split(' defensa inferior ').join(' inferior ').split(' bumper inferior ').join(' inferior ');
-  const cats = new Set(); let lado = '';
-  for (const [f,cat] of RB_FRASES){ const k=' '+f+' '; if (s.includes(k)){ cats.add(cat); s = s.split(k).join(' '); } }
-  const toks = []; let anio = null;
+  s = s.replace(/ lado (del |de la )?(chofer|conductor|piloto) /g,' izquierdo ').replace(/ lado (del |de la )?(pasajero|copiloto) /g,' derecho ');
+  const cats = new Set(); let lado = '', cond = '';
+  for (const [k,cat] of RB_FRASES){ if (s.includes(k)){ cats.add(cat); s = s.split(k).join(' '); } }
+  const toks = []; let anio = null; const pos = [];
   for (let t of s.trim().split(' ')){ if(!t) continue;
     if (RB_GEN[t]){ RB_GEN[t].forEach(c=>cats.add(c)); continue; }
-    if (t==='delantera'||t==='delantero'||t==='frente'){ toks.push({lado:'del'}); continue; }
-    if (t==='trasera'||t==='trasero'||t==='atras'){ toks.push({lado:'tra'}); continue; }
+    if (RB_POS[t]){ pos.push(RB_POS[t]); continue; }
     if (RB_LADO[t]){ lado = RB_LADO[t]; continue; }
+    if (RB_COND[t]){ cond = RB_COND[t]; continue; }
     if (RB_STOP.has(t)) continue;
     if (/^(19|20)\d\d$/.test(t)){ anio = +t; continue; }
-    toks.push({t});
+    toks.push(t);
   }
+  // "cover" + "halógena" = cover de halógena, no la halógena
+  if (cats.has('Cover de Alógena')) cats.delete('Halógenas / Faros antiniebla');
   // "delantera/trasera" sueltos refinan las categorías genéricas
-  const pos = toks.filter(x=>x.lado).map(x=>x.lado);
   let catsF = [...cats];
-  if (pos.length && catsF.length){ const w = pos[0]==='del' ? /Delanter|Capó|Parrilla|Halóg|Cover|Marco/ : /Traser|Baúl/; const f = catsF.filter(c=>w.test(c)); if (f.length) catsF = f; }
-  const r = {cats:catsF, lado, anio, toks:toks.filter(x=>x.t).map(x=>x.t), posSolo: (!catsF.length && pos.length) ? pos[0] : ''};
+  if (pos.length && catsF.length){ const w = pos[0]==='del' ? /Delanter|Capó|Parrilla|Halóg|Cover de Al|Marco|Cromada/ : /Traser|Baúl/; const f = catsF.filter(c=>w.test(c)); if (f.length) catsF = f; }
+  // "rav 4", "cr v", "i 10": une letras + número/letra suelta como un solo modelo
+  const toksU = []; for (let i=0;i<toks.length;i++){ const a=toks[i], b=toks[i+1];
+    if (b && /^[a-z]{1,4}$/.test(a) && /^(\d{1,2}|[a-z])$/.test(b)){ toksU.push(a+b); i++; } else toksU.push(a); }
+  const r = {cats:catsF, lado, anio, cond, fix, toks:toksU, posSolo: (!catsF.length && pos.length) ? pos[0] : ''};
   rbQCache = {q, r}; return r;
 }
 function rbRango(a){ const s=String(a||''); const m=s.match(/(\d{2,4})\D+(\d{2,4})/); const fx=y=>{y=+y; return y<100 ? (y>50?1900+y:2000+y) : y;};
   if (m) return [fx(m[1]), fx(m[2])]; const u=s.match(/\d{2,4}/); if (u){ const y=fx(u[0]); return [y,y]; } return null; }
-function rbCoincide(p, q){
-  q = String(q||'').trim(); if (!q) return true;
+const rbTxtC = new WeakMap();
+function rbTxt(p){
+  const k = `${p.codigo}|${p.marca}|${p.modelo}|${p.categoria}|${p.alias||''}|${p.detalle||''}`;
+  const c = rbTxtC.get(p); if (c && c.k===k) return c;
+  const txt = ' '+RB_NORM(`${p.codigo} ${p.marca} ${p.modelo} ${p.categoria} ${RB_CATNOM[p.categoria]||''} ${p.alias||''} ${p.detalle||''}`).replace(/[^a-z0-9#\/ ]+/g,' ').replace(/\s+/g,' ')+' ';
+  const mm = ' '+RB_NORM(`${p.marca} ${p.modelo}`).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ')+' ';
+  const o = {k, txt, compact: txt.replace(/\s+/g,''), mm, mmc: mm.replace(/\s+/g,''), cod: RB_NORM(p.codigo).replace(/^#/,'')};
+  rbTxtC.set(p,o); return o;
+}
+function rbTok(T, t){ // ¿el texto de la pieza contiene la palabra buscada (o un nombre alterno)?
+  const alts = [t].concat(RB_MODALT[t]||[]);
+  return alts.some(a => T.txt.includes(a) || T.compact.includes(a.replace(/[\s\-]/g,'')));
+}
+/* nivel 0 = exacto; 1 = sin lado/año; 2 = pieza + alguna palabra; 3 = solo las palabras (cualquier pieza) */
+function rbCoincide(p, q, nivel){
+  q = String(q||'').trim(); if (!q) return true; nivel = nivel||0;
   const r = rbParse(q);
-  if (r.cats.length && !r.cats.includes(p.categoria)) return false;
-  if (r.posSolo){ const del=/Delanter|Capó|Parrilla|Halóg|Cover|Marco/.test(p.categoria), tra=/Traser|Baúl/.test(p.categoria); if (r.posSolo==='del'?!del:!tra) return false; }
-  if (r.lado && p.lado !== r.lado) return false;
-  if (r.anio){ const g=rbRango(p.anio); if (g && (r.anio<g[0]-0 || r.anio>g[1])) return false; }
-  if (!r.toks.length) return !!(r.cats.length || r.lado || r.anio || r.posSolo);
-  const txt = RB_NORM(`${p.codigo} ${p.marca} ${p.modelo} ${p.categoria} ${RB_CATNOM[p.categoria]||''} ${p.alias||''} ${p.detalle||''}`).replace(/[^a-z0-9#\/ ]+/g,' ');
-  const compact = txt.replace(/\s+/g,'');
-  return r.toks.every(t => txt.includes(t) || compact.includes(t.replace(/-/g,'')));
+  if (nivel<3 && r.cats.length && !r.cats.includes(p.categoria)) return false;
+  if (nivel<1){
+    if (r.posSolo){ const del=/Delanter|Capó|Parrilla|Halóg|Cover de Al|Marco|Cromada/.test(p.categoria), tra=/Traser|Baúl/.test(p.categoria); if (r.posSolo==='del'?!del:!tra) return false; }
+    if (r.lado && p.lado !== r.lado && p.lado !== 'LH/RH') return false;
+    if (r.anio){ const g=rbRango(p.anio); if (g && (r.anio<g[0] || r.anio>g[1])) return false; }
+    if (r.cond){ const c = RB_NORM(p.condicion), d = RB_NORM(p.detalle);
+      if (r.cond==='new' ? !(/new|nuev/.test(c) || /nuev/.test(d)) : !c.includes(r.cond)) return false; }
+  }
+  if (!r.toks.length) return nivel<3 && !!(r.cats.length || r.lado || r.anio || r.posSolo || r.cond);
+  const T = rbTxt(p);
+  return nivel===2 ? r.toks.some(t => rbTok(T,t)) : r.toks.every(t => rbTok(T,t));
+}
+/* Puntaje para ordenar: código exacto, modelo exacto, lado pedido, con foto */
+function rbPuntaje(p, q){
+  const r = rbParse(String(q||'').trim()); const T = rbTxt(p); let s = 0;
+  for (const t of r.toks){
+    if (T.cod === t.replace(/^#/,'') || (/^\d+$/.test(t) && /^\d+$/.test(T.cod) && +T.cod === +t)) s += 100;
+    else if (T.mm.includes(' '+t+' ')) s += 6;
+    else if (T.mm.includes(' '+t) || (t.length>2 && T.mmc.includes(t))) s += 4;
+    else if (T.txt.includes(' '+t+' ')) s += 3;
+    else if (rbTok(T,t)) s += 1;
+  }
+  if (r.lado && p.lado === r.lado) s += 2;
+  if (r.anio){ const g = rbRango(p.anio); if (g) s += Math.max(0, 2 - (g[1]-g[0])/5); }
+  if (p.foto) s += 0.5;
+  return s;
+}
+/* Si no hay nada exacto, prueba aflojando: sin lado/año, luego pieza + alguna palabra, luego cualquier pieza de ese carro */
+function rbParecidos(lista, q){
+  for (const n of [1,2,3]){ const L = lista.filter(p => rbCoincide(p, q, n)); if (L.length) return {L, nivel:n}; }
+  return {L:[], nivel:0};
 }
 /* ---------- selección ---------- */
 let rbSelMode = false; let rbSel = [];
@@ -1308,7 +1426,7 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
 
     // ---------- Bloques del catálogo (2026-09-10) ----------
     const esImportada = (p) => /^RH-/i.test(String(p.codigo));
-    const esFlare = (p) => /^FL/i.test(String(p.codigo)) || p.categoria === "Flare";
+    const esFlare = (p) => /^FL\d/i.test(String(p.codigo)) || p.categoria === "Flare";
     const esCubrepolvo = (p) => /^CP/i.test(String(p.codigo)) || p.categoria === "Cubrepolvo";
 
     // Una pieza vendida se muestra al público solo si se busca su código exacto (ej. 850, #850, dt001)
@@ -1319,13 +1437,20 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
       if (c === busCod) return true;
       return /^\d+$/.test(c) && /^\d+$/.test(busCod) && parseInt(c, 10) === parseInt(busCod, 10);
     };
-    const resultado = productos.filter(p => {
-      return (rbCoincide(p, busqueda) || esCodigoBuscado(p)) &&
+    const otrosFiltros = p =>
         (!categoria || (categoria === "__RH__" ? esImportada(p) : p.categoria === categoria)) &&
         (!lado || p.lado === lado || (p.lado === "LH/RH" && (lado === "LH" || lado === "RH"))) &&
         (!p.vendido || adminMode || esCodigoBuscado(p)) &&
         (!estadoV || (estadoV === "vendidas" ? !!p.vendido : !p.vendido));
-    });
+    let resultado = productos.filter(p => (rbCoincide(p, busqueda) || esCodigoBuscado(p)) && otrosFiltros(p));
+    // Buscador inteligente (2026-12-17): si no hay nada exacto, lo más parecido; y avisa qué palabra corrigió
+    const qLimpia = busqueda.trim();
+    let rbNota = "";
+    if (qLimpia && !resultado.length && !mRef) {
+      const f = rbParecidos(productos.filter(otrosFiltros), busqueda);
+      if (f.L.length) { resultado = f.L; rbNota = "no hay exacto, te muestro lo más parecido"; }
+    }
+    if (qLimpia) { const fx = rbParse(qLimpia).fix; if (fx.length) rbNota = (rbNota ? rbNota + " · " : "") + "buscando " + fx.map(x => "“" + x[1] + "”").join(", "); }
 
     // Pantalla de selección por categoría: sin búsqueda ni categoría elegida
     // no se listan las piezas de una — se guardan agrupadas y el usuario
@@ -1358,13 +1483,19 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
         }
       });
     }
+    // Con búsqueda: lo que más se parece a lo que escribió va primero (código exacto, modelo exacto, lado pedido, con foto)
+    const rbSc = new Map();
+    if (qLimpia && !ordenElegido) {
+      resultado.forEach(p => rbSc.set(p, rbPuntaje(p, busqueda)));
+      resultado = resultado.map((p, i) => [p, i]).sort((a, b) => rbSc.get(b[0]) - rbSc.get(a[0]) || a[1] - b[1]).map(x => x[0]);
+    }
 
     if (adminMode) {
       document.getElementById("total").textContent = `Mostrando ${resultado.length} de ${productos.length} producto${productos.length !== 1 ? "s" : ""}`;
     } else {
       const nDisp = resultado.length.toLocaleString("es-PA");
       document.getElementById("total").textContent = (busqueda || categoria || lado)
-        ? `${nDisp} resultado${resultado.length !== 1 ? "s" : ""}`
+        ? `${nDisp} resultado${resultado.length !== 1 ? "s" : ""}${rbNota ? " · " + rbNota : ""}`
         : ``;
     }
 
@@ -1462,7 +1593,7 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
       // --- Selector de categorías (pantalla principal) ---
       // Foto de categoría: una de las 5 piezas más caras disponibles, elegida al azar en cada apertura del catálogo
       const fotoCat = (arr) => {
-        const clave = arr.length ? (arr[0].categoria || "") + "|" + (/^FL/i.test(String(arr[0].codigo)) ? "FL" : /^CP/i.test(String(arr[0].codigo)) ? "CP" : /^RH-/i.test(String(arr[0].codigo)) ? "RH" : "") : "";
+        const clave = arr.length ? (arr[0].categoria || "") + "|" + (/^FL\d/i.test(String(arr[0].codigo)) ? "FL" : /^CP/i.test(String(arr[0].codigo)) ? "CP" : /^RH-/i.test(String(arr[0].codigo)) ? "RH" : "") : "";
         window.__fotoCat = window.__fotoCat || {};
         const ya = window.__fotoCat[clave];
         if (ya && arr.some(p => p.codigo === ya.codigo && !p.vendido)) return ya.foto;
@@ -1562,7 +1693,8 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
       if (flares.length) G["Flare"] = flares;
       if (cubre.length) G["Cubrepolvo"] = cubre;
       const io = c => { const i = ORDEN_CAT.indexOf(c); return i < 0 ? 999 : i; };
-      secsBusq = Object.keys(G).sort((a, b) => (V[b] || 0) - (V[a] || 0) || io(a) - io(b));
+      const mejor = c => rbSc.size ? Math.max(...G[c].map(p => Math.floor(rbSc.get(p) || 0))) : 0;
+      secsBusq = Object.keys(G).sort((a, b) => mejor(b) - mejor(a) || (V[b] || 0) - (V[a] || 0) || io(a) - io(b));
       secsBusq.forEach(c => {
         const t = c === "Flare" ? "FLARES" : c === "Cubrepolvo" ? "CUBREPOLVO" : (NOMBRE_SEC[c] || String(c).toUpperCase());
         html += cabecera(t, G[c].length);
