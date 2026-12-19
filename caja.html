@@ -94,7 +94,10 @@ select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10
 .who{font-size:.75rem;color:var(--mute)}
 .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:99px;background:var(--chip);color:var(--mute);margin-left:6px;font-weight:500}
 .pr{border-top:1px solid #8884;padding:10px 0}.pr b{display:block}.pr .pf{display:flex;gap:8px;align-items:center;margin-top:6px}.pr input{width:90px}.pr .pb{margin:0;padding:8px 12px;width:auto;font-size:1rem}.pr .pb.no{background:#666}
-.adm{display:none}body.es-dueno .adm{display:block}
+.adm{display:none}body.es-dueno .adm{display:block}.adm2{display:none}body.es-dueno .adm2,body.rol-caja .adm2{display:block}
+.tag.dev{background:#2e7d32;color:#fff}.tag.bor{background:#c0392b;color:#fff}.nota{font-size:.8rem;color:#e8b04a;margin-top:2px}
+#edM,#novM{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:30;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}#edM.on,#novM.on{display:flex}
+.acts .bdev{color:#4caf50}.acts .bed{font-weight:700}
 .cat-stats{background:#0e0e0e;border:1px solid #272727;border-radius:12px;padding:16px 10px 12px;margin-bottom:14px;color:#fff}
 .cat-stats h2{margin:0 0 8px;text-align:center;color:#fff;font-size:1.2rem;letter-spacing:.5px}
 .cat-stats .cs-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -194,7 +197,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
     <details class="card plega" id="pPlega">
       <summary><h2>Préstamo a Hilario</h2><span><span class="res" id="pTotMini" style="color:var(--ok)"></span> <span class="flecha">▾</span></span></summary>
       <div class="ob" style="margin-top:10px">Pendiente que nos tienen que pagar</div><div class="big" id="pTot" style="color:var(--ok)">$0</div>
-      <div id="pList"></div>
+      <div id="prList"></div>
     </details>
     <div class="card"><h2>Pagos fijos</h2><div id="fijos"></div></div>
     <div class="card">
@@ -216,7 +219,8 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
   </section>
 
   <section id="s-papelera">
-    <div class="card"><h2>Papelera</h2><div class="ob">Lo que alguien borra llega aquí. Solo tú puedes recuperarlo o eliminarlo para siempre.</div><ul class="list" id="pList"></ul></div>
+    <div class="card"><h2>🗑 Papelera</h2><div class="ob">Todo lo que se borra o se devuelve queda aquí para siempre, con quién lo hizo, cuándo y por qué. No se puede eliminar.</div><ul class="list" id="papList"></ul></div>
+    <div class="card"><h2>🕘 Historial de cambios</h2><div class="ob">Cada edición, devolución y borrado, con la nota de quien lo hizo. Lo más nuevo arriba.</div><ul class="list" id="histList"></ul></div>
   </section>
 
   <section id="s-resumen">
@@ -232,6 +236,20 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
   </section>
 </main>
 <datalist id="cods"></datalist>
+<div id="edM"><div class="mbox">
+  <h2 id="eTit">Editar venta</h2>
+  <div class="ob" id="eSub"></div>
+  <label for="eCod">Número de pieza</label><input id="eCod" autocomplete="off" list="cods">
+  <div class="hint" id="eHint"></div>
+  <label for="eNom">Nombre de la pieza</label><input id="eNom">
+  <div class="two"><div><label for="eTot">Total cobrado ($)</label><input id="eTot" inputmode="decimal"></div>
+  <div><label for="ePago">Forma de pago</label><select id="ePago"><option>Efectivo</option><option>Yappy</option><option>Transferencia</option></select></div></div>
+  <label for="eVend">¿Quién lo vendió?</label><select id="eVend"></select>
+  <label for="eNota">¿Por qué lo cambias? (obligatorio)</label><input id="eNota" placeholder="Ej.: puse $60 y era $70">
+  <button class="btn" id="eOk">Guardar cambio</button>
+  <button class="btn sec" id="eX">Cancelar</button>
+</div></div>
+<div id="novM"><div class="mbox" id="novBox"></div></div>
 <div id="modal"><div class="mbox">
   <img id="recImg" alt="Recibo">
   <button class="btn wa" id="recShare">Enviar recibo por WhatsApp</button>
@@ -240,7 +258,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
   <button class="btn sec" id="recDl">Descargar imagen</button>
   <button class="btn sec" id="recX">Cerrar</button>
 </div></div>
-<nav><button class="tab on" data-s="ventas">Ventas</button><button class="tab no-vend" data-s="gastos">Gastos</button><button class="tab no-vend" data-s="resumen">Resumen</button><button class="tab adm" data-s="papelera">Papelera</button></nav>
+<nav><button class="tab on" data-s="ventas">Ventas</button><button class="tab no-vend" data-s="gastos">Gastos</button><button class="tab no-vend" data-s="resumen">Resumen</button><button class="tab adm2" data-s="papelera">Papelera</button></nav>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -363,6 +381,7 @@ const ABONO_A_GASTO = r => (r.tipo === 'abono' && (r.deudaId === 'deuda-leonardo
 const datos = { ventas: [], gastos: [] };
 const quien = id => !id ? 'carga inicial' : id === yo ? 'tú' : (NOMBRES[id] || 'otra persona');
 const puedoTocar = r => dueno || (!r.borrado && (rol === 'caja' || r.por === yo));
+const puedeBorrar = () => dueno || rol === 'caja'; // 19-dic-2026: solo el dueño y Leo (caja) borran; los vendedores editan o marcan devolución
 function setSync(t, cls){ const s = $('sync'); s.textContent = t; s.className = cls || ''; }
 
 /* ---------- entrar / salir ---------- */
@@ -404,7 +423,7 @@ onAuthStateChanged(auth, u => {
   if (!rol) { setSync('Usuario sin rol','off'); alert('Este usuario (' + u.email + ') entró, pero no tiene permiso en la caja.\nSu código es: ' + u.uid + '\nMándale este código a Engel para darle acceso.'); signOut(auth); return; }
   document.body.classList.add('dentro','rol-' + rol); document.body.classList.toggle('es-dueno', dueno); document.body.classList.toggle('solo-hoy', yo === VENDEDOR2);
   if (rol === 'caja') document.querySelector('.tab[data-s="gastos"]').click();
-  $('quienSoy').textContent = u.email;
+  $('quienSoy').textContent = u.email; setTimeout(novedades, 1500);
   subs.push(onSnapshot(collection(fs, 'precios'), s => { PREC = {}; s.docs.forEach(d => { const f = d.data(); if (f.codigo && +f.precio > 0) PREC[f.codigo] = +f.precio; }); aplicarPrecios(); }, () => {}));
   if (dueno) subs.push(onSnapshot(collection(fs, 'propuestas'), s => { PROP = s.docs.map(d => ({...d.data(), _id: d.id})); pintarProp(); }, () => {}));
   if (dueno) subs.push(onSnapshot(collection(fs, 'vendidos'), s => { VEND = {}; s.docs.forEach(d => { const f = d.data(), n = parseInt(f.unidades || 0, 10); const nn = n - (({CR001: 1})[f.codigo] || 0); if (f.codigo && nn > 0) VEND[f.codigo] = nn; }); pintarCatStats(); }, () => {}));
@@ -414,8 +433,10 @@ onAuthStateChanged(auth, u => {
 });
 
 /* ---------- escribir ---------- */
+const porQuien = () => rol === 'caja' ? 'caja (Leo)' : (NOMBRES[yo] || 'vendedor');
 function avisarCaja(titulo, txt){
-  if (rol !== 'caja') return;
+  if (dueno) return;
+  titulo = titulo.replace(/^Caja/, rol === 'caja' ? 'Caja' : (NOMBRES[yo] || 'Vendedor')); txt = String(txt).replace('Por: caja (brsale26)', 'Por: ' + porQuien());
   const q = new URLSearchParams({title: titulo, tags: 'pencil2', priority: 'default', click: 'https://rastrobunker.github.io/caja.html'});
   ntfy(q, txt);
 }
@@ -424,9 +445,9 @@ async function guardar(t, data){
   if (t === 'gastos') avisarCaja(data.tipo === 'abono' ? 'Caja registró un abono' : data.tipo === 'deuda' ? 'Caja agregó una deuda' : 'Caja registró un gasto', descReg(t, data) + '\nPor: caja (brsale26)');
   return addDoc(collection(fs, t), {...data, por: yo, creado: ahora(), borrado: false, hist: [{accion:'creó', por: yo, en: ahora()}]});
 }
-async function cambiar(r, patch, accion){
+async function cambiar(r, patch, accion, extra){
   avisarCaja('Caja ' + accion + (r._t === 'ventas' ? ' una venta' : ' un gasto'), descReg(r._t, r) + (patch.total != null ? '\nNuevo total: ' + money(patch.total) : '') + (patch.monto != null ? '\nNuevo monto: ' + money(patch.monto) : '') + '\nPor: caja (brsale26)');
-  const h = {accion, por: yo, en: ahora()}; if (accion === 'cambió total') h.antes = r.total;
+  const h = {accion, por: yo, en: ahora(), ...(extra || {})}; if (accion === 'cambió total') h.antes = r.total;
   return updateDoc(doc(fs, r._t, r._id), {...patch, hist: [...(r.hist||[]), h].slice(-30)});
 }
 
@@ -566,6 +587,13 @@ $('vBtn').onclick = async () => {
   if (!vPago) return alert('Elige la forma de pago: Efectivo, Transferencia o Yappy.');
   if (!vOrig && !confirm('No marcaste cómo llegó el cliente (Instagram, Facebook, TikTok…). ¿Guardar igual?')) return;
   if (!$('vCli').value.trim() && !confirm('No escribiste el nombre del cliente. ¿Guardar igual?')) return;
+  const repetidas = [];
+  for (const p of piezas) { if (!p.codigo || p.sinInventario || p.parteK) continue;
+    const ya = await yaVendida(p.codigo), hoyMismo = datos.ventas.find(v => v.codigo === p.codigo && !v.borrado && Date.now() - new Date(v.creado || v.fecha) < 3 * 864e5);
+    if (ya || hoyMismo) {
+      if (!confirm(`⚠ OJO: la pieza ${p.codigo} ya está apuntada como vendida${hoyMismo ? ` (${money(hoyMismo.total)}, ${fechaHora(hoyMismo.creado || hoyMismo.fecha)})` : ''}.\n\nSi la estás apuntando otra vez por error, toca CANCELAR y corrige la venta anterior con ✏️ Editar.\n\nToca ACEPTAR solo si es otra unidad distinta.`)) return;
+      repetidas.push(p.codigo);
+    } }
   $('vBtn').disabled = true; $('vAdd').disabled = true;
   const hechas = [];
   try {
@@ -582,6 +610,7 @@ $('vBtn').onclick = async () => {
     }
     const rec = juntarRecibo(hechas);
     avisarVenta(rec);
+    if (repetidas.length) avisarCambio('⚠ Pieza apuntada otra vez', 'Código ' + repetidas.join(', ') + ' ya figuraba como vendida y se guardó otra venta. Revisar que no sea doble.');
     carro = []; pintarCarro(); limpiarPieza();
     ['vObs','vCli','vTel'].forEach(i => $(i).value = ''); $('vVend').value = rol === 'vendedor' ? PLANTA : ''; $('vCom').value = ''; pintarCom(); $('vVendOtro').value = ''; $('vVendOtro').style.display = 'none'; vPago = ''; $('vPago').querySelectorAll('button').forEach(x => x.classList.remove('on')); vOrig = ''; $('vOrig').querySelectorAll('button').forEach(x => x.classList.remove('on'));
     abrirRecibo(rec);
@@ -1034,7 +1063,7 @@ function pintarPrestamos(){
   const hechas = qs.filter(p => pagado('salomon', p)), pag = hechas.length * P0.cuota, pend = P0.monto - pag;
   const prox = qs.find(p => !pagado('salomon', p)), r = prox && rangoQuin(prox);
   $('pTot').textContent = money(pend); $('pTotMini').textContent = money(pend);
-  $('pList').innerHTML = `<div class="deuda"><div class="top"><span class="nm">Hilario · préstamo del 18 dic</span><b style="color:var(--ok)">${money(pend)}</b></div>
+  $('prList').innerHTML = `<div class="deuda"><div class="top"><span class="nm">Hilario · préstamo del 18 dic</span><b style="color:var(--ok)">${money(pend)}</b></div>
     <div class="bar"><i style="width:${Math.min(100, pag / P0.monto * 100)}%;background:var(--ok)"></i></div>
     <div class="who">Era ${money(P0.monto)} · pagado ${money(pag)} (${hechas.length} de ${n} cuotas de ${money(P0.cuota)})${pend === 0 ? ' · ✓ saldado' : (r ? ` · próxima cuota: ${money(P0.cuota)} el ${r.b} de ${MESES_L[r.m]} (se descuenta de su quincena)` : '')}</div></div>`;
 }
@@ -1145,17 +1174,107 @@ $('recX').onclick = () => $('modal').classList.remove('on');
 
 
 
+/* ---------- 19-dic-2026: editar con motivo, aviso de pieza repetida, historial y novedades ---------- */
+function avisarCambio(titulo, txt){
+  const q = new URLSearchParams({title: titulo + ' · ' + porQuien(), tags: 'warning', priority: 'high', click: 'https://rastrobunker.github.io/caja.html'});
+  ntfy(q, txt + '\nPor: ' + porQuien());
+}
+/* ¿Ya está apuntada como vendida? Mira la lista pública de vendidos (todas las cuentas), no solo las ventas que ve este usuario */
+async function yaVendida(c, ignorar){
+  if (!c || !CAT[c] || /^EN\d/.test(c)) return null;
+  let n = 0;
+  try { const d = await getDoc(doc(fs, 'vendidos', c)); n = d.exists() ? parseInt(d.data().unidades || 0, 10) : 0; } catch (e) { n = (VEND && VEND[c]) || 0; }
+  n -= (({CR001: 1})[c] || 0); if (ignorar) n -= ignorar;
+  const cant = CAT_CANT[c] || 1;
+  return n >= cant ? {n, cant} : null;
+}
+let edR = null;
+function abrirEditar(r){
+  edR = r; const ops = [...nombresVend(), PLANTA]; if (r.vendedor && !ops.includes(r.vendedor)) ops.unshift(r.vendedor);
+  $('eVend').innerHTML = ops.map(n => `<option${n === r.vendedor ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('eCod').value = r.codigo || ''; $('eNom').value = r.nombre || ''; $('eTot').value = r.total ?? ''; $('ePago').value = r.pago || 'Efectivo'; $('eNota').value = ''; $('eHint').textContent = '';
+  $('eSub').textContent = 'Corrige lo que esté mal y escribe por qué te equivocaste. El cambio queda guardado con tu nombre.';
+  $('edM').classList.add('on'); setTimeout(() => $('eTot').focus(), 50);
+}
+$('eX').onclick = () => $('edM').classList.remove('on');
+$('eCod').addEventListener('input', () => { const c = normCod($('eCod').value), p = CAT[c]; $('eHint').className = 'hint'; if (!c) return $('eHint').textContent = '';
+  if (!p) { $('eHint').textContent = 'No está en el catálogo: quedará como pieza sin inventario.'; $('eHint').className = 'hint warn'; return; }
+  if (c !== edR.codigo) { $('eNom').value = p[0]; $('eHint').textContent = 'Precio de lista ' + money(p[1]); } });
+$('eOk').onclick = async () => {
+  const r = edR; if (!r) return;
+  const nota = $('eNota').value.trim(); if (nota.length < 3) return alert('Escribe por qué haces el cambio (ej.: "puse $60 y era $70").');
+  const codigo = normCod($('eCod').value), nombre = $('eNom').value.trim(), total = num($('eTot').value), pago = $('ePago').value, vend = $('eVend').value;
+  if (!nombre) return alert('Falta el nombre de la pieza.'); if (!(total >= 0)) return alert('Escribe el total cobrado.');
+  const cambios = {};
+  if (codigo !== (r.codigo || '')) cambios.codigo = [r.codigo || '', codigo];
+  if (nombre !== (r.nombre || '')) cambios.nombre = [r.nombre || '', nombre];
+  if (total !== +r.total) cambios.total = [+r.total, total];
+  if (pago !== (r.pago || '')) cambios.pago = [r.pago || '', pago];
+  if (vend !== (r.vendedor || '')) cambios.vendedor = [r.vendedor || '', vend];
+  if (!Object.keys(cambios).length) return alert('No cambiaste nada.');
+  const nuevoEnCat = codigo && CAT[codigo] && !r.parteK;
+  if (cambios.codigo && nuevoEnCat) { const ya = await yaVendida(codigo); if (ya && !confirm(`⚠ La pieza ${codigo} ya está apuntada como vendida. ¿Seguro que es esa?`)) return; }
+  $('eOk').disabled = true;
+  try {
+    const patch = {nombre, total, pago, ...datosVend(vend, total, vend === r.vendedor ? r.comPct : undefined, codigo)};
+    if (cambios.codigo) { patch.codigo = codigo; patch.sinInventario = !nuevoEnCat; patch.marcado = !!nuevoEnCat; }
+    await cambiar(r, patch, 'editó', {nota, cambios});
+    if (cambios.codigo) {
+      if (r.marcado && enCatalogo(r)) await marcarVendido(r.codigo, -(r.cantidad || 1));
+      if (nuevoEnCat) await marcarVendido(codigo, r.cantidad || 1);
+    }
+    if (!dueno) avisarCambio('✏️ Venta editada', descReg('ventas', r) + '\n' + Object.entries(cambios).map(([k, [a, b]]) => `${k}: ${a} → ${b}`).join('\n') + '\nMotivo: ' + nota);
+    $('edM').classList.remove('on');
+  } catch (e) { alert('No se pudo guardar el cambio: ' + (e.code || e.message)); }
+  $('eOk').disabled = false;
+};
+const ACC_TXT = {'editó': '✏️ Editó', 'devolución': '↩ Devolución', 'borró': '🗑 Borró', 'recuperó': '♻ Recuperó', 'cambió total': '✏️ Cambió total', 'cambió vendedor/pago': '✏️ Cambió vendedor/pago', 'quitó la comisión': '✏️ Quitó la comisión'};
+function pintarHist(){
+  if (!$('histList')) return;
+  const L = [];
+  [...datos.ventas, ...datos.gastos].forEach(r => (r.hist || []).forEach(h => { if (h.accion && !/^(creó|importó)/.test(h.accion)) L.push({r, h}); }));
+  L.sort((a, b) => String(b.h.en).localeCompare(String(a.h.en)));
+  $('histList').innerHTML = L.length ? L.slice(0, 200).map(({r, h}) => `<li><span class="code">${esc(r.codigo || (r._t === 'gastos' ? 'G' : '—'))}</span><div><div class="nm">${esc(ACC_TXT[h.accion] || h.accion)} · ${esc(r.nombre || r.concepto || '')}</div>`
+    + (h.cambios ? `<div class="ob">${esc(Object.entries(h.cambios).map(([k, [a, b]]) => `${k}: ${a} → ${b}`).join(' · '))}</div>` : (h.antes != null ? `<div class="ob">total: ${money(h.antes)} → ${money(r.total)}</div>` : ''))
+    + (h.nota ? `<div class="nota">“${esc(h.nota)}”</div>` : '') + `<div class="who">${fechaHora(h.en)} · ${esc(quien(h.por))}</div></div><span class="amt">${money(r.total ?? r.monto)}</span></li>`).join('')
+    : '<li class="empty">Sin cambios todavía.</li>';
+}
+const NOV_KEY = 'rb-novedades-19dic';
+function novedades(){
+  if (dueno) return; try { if (localStorage.getItem(NOV_KEY + yo)) return; } catch (e) {}
+  if (new Date() < new Date('2026-12-19T00:00:00-05:00')) return;
+  const L = rol === 'caja' ? [
+    '🗑 <b>Solo tú y el dueño pueden borrar ventas.</b> Al borrar hay que escribir el motivo.',
+    '📂 <b>Ya tienes la pestaña Papelera.</b> Ahí queda para siempre todo lo borrado y devuelto, y abajo el <b>Historial de cambios</b> con quién cambió qué y por qué.',
+    '✏️ <b>Editar:</b> un solo botón para corregir número, precio, vendedor o forma de pago. Hay que escribir por qué.',
+    '↩ <b>Devolución:</b> si el cliente devuelve la pieza, toca Devolución. Sale de las ventas y la pieza vuelve a estar disponible.',
+    '⚠ <b>Pieza repetida:</b> si alguien apunta una pieza que ya está vendida, la caja avisa antes de guardar y le llega un aviso al dueño.'
+  ] : [
+    '🚫 <b>Ya no hay botón Borrar.</b>',
+    '✏️ <b>Si te equivocaste:</b> toca <b>Editar</b> en la venta, corrige (número, precio, vendedor o pago) y escribe por qué te equivocaste.',
+    '↩ <b>Si el cliente devolvió la pieza:</b> toca <b>Devolución</b> y escribe el motivo. La pieza vuelve a salir disponible.',
+    '⚠ <b>No apuntes la misma pieza dos veces.</b> Si la pieza ya está vendida, la caja te avisa antes de guardar. Si es un error, toca Cancelar y usa Editar.',
+    '📝 <b>Todo cambio queda guardado</b> con tu nombre, la hora y el motivo, y le llega un aviso al dueño.'
+  ];
+  $('novBox').innerHTML = `<h2>📢 Novedades en la caja</h2><div class="ob">Cambios desde el 19 de diciembre</div>${L.map(x => `<div style="padding:10px 0;border-top:1px solid var(--line)">${x}</div>`).join('')}<button class="btn" id="novOk">Entendido</button>`;
+  $('novM').classList.add('on');
+  $('novOk').onclick = () => { try { localStorage.setItem(NOV_KEY + yo, '1'); } catch (e) {} $('novM').classList.remove('on'); };
+}
+
 /* ---------- pintar ---------- */
+const fechaHora = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-PA',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); };
 const fechaCorta = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es-PA',{day:'numeric',month:'short'}); };
 function item(r, papelera){
   const k = `data-t="${r._t}" data-id="${esc(r._id)}"`;
-  const acts = papelera ? `<button data-a="rest" ${k}>Recuperar</button><button data-a="fin" ${k}>Eliminar para siempre</button>`
-    : (r._t === 'ventas' ? `<button data-a="rec" ${k}>Recibo</button>` : '') + (puedoTocar(r) ? `${r._t === 'ventas' ? `<button data-a="tot" ${k}>Cambiar total</button><button data-a="vp" ${k}>Vendedor y pago</button>${rol !== 'vendedor' && r.vendedor ? `<button data-a="com" ${k}>Comisión</button>` : ''}` : ''}<button data-a="del" ${k}>Borrar</button>` : '');
-  const editado = (r.hist||[]).length > 1 ? '<span class="tag">editado</span>' : '';
+  const acts = papelera ? (puedeBorrar() ? `<button data-a="rest" ${k}>Recuperar</button>` : '')
+    : (r._t === 'ventas' ? `<button data-a="rec" ${k}>Recibo</button>` : '') + (puedoTocar(r) ? `${r._t === 'ventas' ? `<button class="bed" data-a="edit" ${k}>✏️ Editar</button>${rol !== 'vendedor' && r.vendedor ? `<button data-a="com" ${k}>Comisión</button>` : ''}<button class="bdev" data-a="dev" ${k}>↩ Devolución</button>` : ''}${puedeBorrar() ? `<button data-a="del" ${k}>Borrar</button>` : ''}` : '');
+  const ultNota = [...(r.hist||[])].reverse().find(h => h.nota);
+  const editado = ((r.hist||[]).length > 1 ? '<span class="tag">editado</span>' : '') + (papelera ? (r.devolucion ? '<span class="tag dev">DEVOLUCIÓN</span>' : '<span class="tag bor">BORRADA</span>') : '');
+  const notaH = papelera ? `<div class="nota">${r.devolucion ? '↩ Devuelta' : '🗑 Borrada'} el ${fechaHora(r.borradoEn)} por ${esc(quien(r.borradoPor))}${r.motivo ? ': ' + esc(r.motivo) : ''}</div>` : (ultNota ? `<div class="nota">✏️ ${esc(quien(ultNota.por))}: ${esc(ultNota.nota)}</div>` : '');
   const ico = r._t === 'gastos' ? (r.tipo === 'abono' ? '↩' : r.tipo === 'deuda' ? '⚑' : (CATS[r.cat] || CATS.otros).i) : '—';
   const extra = [r.cliente ? 'Cliente: ' + r.cliente : '', r.cantidad > 1 ? r.cantidad + ' unidades' : '', r.vendedor ? 'Vendió: ' + r.vendedor + (rol !== 'vendedor' && r.comision != null ? ` (${r.comPct}% = ${money(r.comision)})` : '') : '', r.pago || '', r.origen ? 'Llegó por: ' + r.origen : '', r.fallos && r.fallos.length ? 'Falló: día ' + r.fallos.join(', ') : ''].filter(Boolean).join(' · ');
   return `<li><span class="code">${esc(r.codigo || ico)}</span>
-    <div><div class="nm">${esc(r.nombre || r.concepto)}${editado}${r.sinInventario ? '<span class="tag">sin inventario</span>' : ''}</div>${extra ? `<div class="ob">${esc(extra)}</div>` : ''}${r.obs || r.detalle ? `<div class="ob">${esc(r.obs || r.detalle)}</div>` : ''}
+    <div><div class="nm">${esc(r.nombre || r.concepto)}${editado}${r.sinInventario ? '<span class="tag">sin inventario</span>' : ''}</div>${extra ? `<div class="ob">${esc(extra)}</div>` : ''}${r.obs || r.detalle ? `<div class="ob">${esc(r.obs || r.detalle)}</div>` : ''}${notaH}
     <div class="who">${fechaCorta(r.fecha)} · ${esc(quien(r.por))}${papelera && r.borradoPor ? ' · lo borró ' + esc(quien(r.borradoPor)) : ''}</div></div>
     <span class="amt">${money(r.total ?? r.monto)}</span><div class="acts">${acts}</div></li>`;
 }
@@ -1215,7 +1334,8 @@ function pintar(){
   $('gMesLbl').textContent = ml; $('gTit').textContent = `Gastos y abonos de ${mNom} (${gmL.length})`;
   $('gList').innerHTML = gmL.length ? gmL.map(r => item(r)).join('') : '<li class="empty">Sin gastos ni abonos este mes.</li>';
   const pap = [...datos.ventas, ...datos.gastos].filter(r => r.borrado).sort((a,b) => String(b.borradoEn).localeCompare(String(a.borradoEn)));
-  $('pList').innerHTML = pap.length ? pap.map(r => item(r, true)).join('') : '<li class="empty">La papelera está vacía.</li>';
+  $('papList').innerHTML = pap.length ? pap.map(r => item(r, true)).join('') : '<li class="empty">La papelera está vacía.</li>';
+  pintarHist();
   $('resumen').innerHTML = `<div class="res-row"><span>Piezas vendidas</span><b>${vm.length}</b></div>
     <div class="res-row"><span>Total vendido</span><b>${money(tv)}</b></div>
     ${cm ? `<div class="res-row"><span>Pago crédito tapas Toyota ($12.50 c/u)</span><b>${money(cm)}</b></div>` : ''}
@@ -1235,9 +1355,19 @@ document.body.addEventListener('click', async e => {
   const r = (datos[b.dataset.t] || []).find(x => x._id === b.dataset.id); if (!r) return;
   if (a === 'rec') return abrirRecibo(reciboDe(r));
   try {
-    if (a === 'del' && confirm('¿Mandar este registro a la papelera?')) { await cambiar(r, {borrado: true, borradoPor: yo, borradoEn: ahora()}, 'borró'); if (r._t === 'ventas' && r.marcado && enCatalogo(r)) await marcarVendido(r.parteK ? r.codigo + '~' + r.parteK : r.codigo, -(r.cantidad || 1)); }
-    if (a === 'rest') { await cambiar(r, {borrado: false}, 'recuperó'); if (r._t === 'ventas' && r.marcado && enCatalogo(r)) await marcarVendido(r.parteK ? r.codigo + '~' + r.parteK : r.codigo, r.cantidad || 1); }
-    if (a === 'fin' && confirm('Esto no se puede deshacer. ¿Eliminar para siempre?')) await deleteDoc(doc(fs, r._t, r._id));
+    if (a === 'edit') return abrirEditar(r);
+    if (a === 'dev') {
+      const m = prompt('DEVOLUCIÓN: el cliente devolvió la pieza.\n' + descReg(r._t, r) + '\n\n¿Por qué la devolvió? (obligatorio)'); if (m === null) return;
+      if (m.trim().length < 3) return alert('Escribe el motivo de la devolución.');
+      await cambiar(r, {borrado: true, devolucion: true, motivo: m.trim(), borradoPor: yo, borradoEn: ahora()}, 'devolución', {nota: m.trim()});
+      if (r.marcado && enCatalogo(r)) await marcarVendido(r.parteK ? r.codigo + '~' + r.parteK : r.codigo, -(r.cantidad || 1));
+      if (!dueno) avisarCambio('↩ Devolución', descReg(r._t, r) + '\nMotivo: ' + m.trim());
+      return;
+    }
+    if (a === 'del' && !puedeBorrar()) return alert('Solo el dueño y Leo pueden borrar. Si te equivocaste toca ✏️ Editar; si el cliente la devolvió toca ↩ Devolución.');
+    if (a === 'del') { const m = prompt('¿Por qué se borra? (queda guardado en la papelera)\n' + descReg(r._t, r)); if (m === null) return; if (m.trim().length < 3) return alert('Escribe el motivo.');
+      await cambiar(r, {borrado: true, motivo: m.trim(), borradoPor: yo, borradoEn: ahora()}, 'borró', {nota: m.trim()}); if (r._t === 'ventas' && r.marcado && enCatalogo(r)) await marcarVendido(r.parteK ? r.codigo + '~' + r.parteK : r.codigo, -(r.cantidad || 1)); }
+    if (a === 'rest') { if (!puedeBorrar()) return; await cambiar(r, {borrado: false, devolucion: false}, 'recuperó'); if (r._t === 'ventas' && r.marcado && enCatalogo(r)) await marcarVendido(r.parteK ? r.codigo + '~' + r.parteK : r.codigo, r.cantidad || 1); }
     if (a === 'tot') { const v = parseFloat(String(prompt('Nuevo total ($):') || '').replace(',', '.')); if (v >= 0) await cambiar(r, {total: v, ...(r.vendedor ? datosVend(r.vendedor, v, r.comPct, r.codigo) : {})}, 'cambió total'); }
     if (a === 'com') {
       const t = prompt(`Comisión de esta venta (${r.vendedor}). Ahora: ${r.comPct ?? pctDe(r.vendedor)}% = ${money(r.comision || 0)}\n\nEscribe el nuevo %:\n0 = SIN comisión (no se paga)\n10 = revendedor · 2 = planta`, '0'); if (t === null) return;
