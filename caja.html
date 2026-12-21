@@ -252,7 +252,8 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 <div id="novM"><div class="mbox" id="novBox"></div></div>
 <div id="modal"><div class="mbox">
   <img id="recImg" alt="Recibo">
-  <button class="btn wa" id="recCli">📲 Enviar recibo al cliente</button>
+  <button class="btn wa" id="recBk">📲 Mandar recibo al teléfono del búnker</button>
+  <button class="btn sec" id="recCli">📲 Enviar recibo al cliente</button>
   <div class="hint" id="recHint" style="text-align:center">Se abre el WhatsApp del número del cliente. Toca Enviar con el cliente presente.</div>
   <button class="btn sec" id="recShare">Compartir la imagen del recibo</button>
   <button class="btn sec" id="recDl">Descargar imagen</button>
@@ -363,8 +364,9 @@ const DEUDAS_OCULTAS = r => r._id === 'deuda-astrid' || r._id === 'deuda-maxuel'
 const enSaldo = v => String(v.fecha) >= SALDO_DESDE || (String(v.fecha) >= '2026-10-11T05:00:00Z' && JSON.stringify(v).toLowerCase().includes('apv')); // defensa APV vendida el 12-oct sí cuenta
 const AVISOS = 'rb-avisos-334c8ec66412'; // tema de la app ntfy para las notificaciones de venta
 /* manda el aviso al teléfono; si no sale (sin internet, ntfy caído o con límite), se avisa en pantalla en vez de callarse */
-function ntfy(q, body){
-  const ir = () => fetch(`https://ntfy.sh/${AVISOS}?${q}`, {method: 'POST', body}).then(r => { if (!r.ok) throw new Error('ntfy respondió ' + r.status); });
+const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono del búnker (6160-1991): ahí llegan los recibos para enviar al cliente
+function ntfy(q, body, tema){
+  const ir = () => fetch(`https://ntfy.sh/${tema || AVISOS}?${q}`, {method: 'POST', body}).then(r => { if (!r.ok) throw new Error('ntfy respondió ' + r.status); });
   return ir().catch(() => new Promise(ok => setTimeout(ok, 3000)).then(ir)).then(() => true).catch(e => { console.warn('Aviso al teléfono no enviado', e); avisoNoSalio(String(e && e.message || e)); return false; });
 }
 function avisoNoSalio(motivo){
@@ -1176,9 +1178,12 @@ let recNuevo = false, recEnviado = false;
 async function abrirRecibo(v, nuevo){
   recV = v; recBlob = null; recNuevo = !!nuevo; recEnviado = !!v.reciboEnviado; $('recImg').removeAttribute('src'); $('modal').classList.add('on');
   const ok = !telValido(v.tel);
-  $('recCli').style.display = ok ? 'block' : 'none';
+  $('recCli').style.display = ok && rol !== 'vendedor' ? 'block' : 'none';
+  $('recBk').style.display = ok ? 'block' : 'none';
   $('recCli').textContent = '📲 Enviar recibo al cliente' + (ok ? ' (' + telLimpio(v.tel).replace(/(\d{4})(\d{4})/, '$1-$2') + ')' : '');
-  $('recHint').textContent = ok ? 'Se abre el WhatsApp del número del cliente. Toca Enviar con el cliente presente.' : 'Esta venta no tiene el WhatsApp del cliente.';
+  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : (v.reciboBunker ? '✅ Ya se mandó al teléfono del búnker. Si el cliente no lo recibió, toca el botón otra vez.' : 'El recibo se manda al teléfono del búnker (6160-1991) y desde ahí le llega al cliente.');
+  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono del búnker (6160-1991). El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono del búnker'; } else $('recHint').textContent = '⚠ No se pudo mandar al teléfono del búnker. Toca el botón para intentar de nuevo.'; });
+  else $('recBk').textContent = '📲 Mandar recibo al teléfono del búnker';
   try { recBlob = await dibujarRecibo(v); $('recImg').src = URL.createObjectURL(recBlob); }
   catch(e) { alert('No se pudo dibujar el recibo: ' + e.message); }
 }
@@ -1189,6 +1194,18 @@ $('recShare').onclick = async () => {
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: textoRecibo(recV)}); } catch(e) {} }
   else { $('recDl').click(); alert('Este teléfono no permite compartir la imagen directo: se descargó para que la adjuntes en WhatsApp.'); }
 };
+/* 21-dic-2026: el recibo lo envía el teléfono del búnker (6160-1991), no el de quien apunta, para que los clientes queden en el número del negocio */
+async function reciboAlBunker(v){
+  if (telValido(v.tel)) return false;
+  const tel = telLimpio(v.tel), wa = `https://wa.me/507${tel}?text=${encodeURIComponent(textoRecibo(v))}`;
+  const q = new URLSearchParams({title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), tags: 'receipt', priority: 'urgent', click: wa,
+    actions: `view, Enviar recibo al cliente, ${wa}, clear=true`});
+  const ok = await ntfy(q, `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}\nToca el botón y luego Enviar en WhatsApp.`, RECIBOS);
+  if (ok) for (const x of (v.items || [v])) { if (!x._id) continue; try { await updateDoc(doc(fs, 'ventas', x._id), {reciboBunker: ahora(), reciboTel: tel}); } catch(e) {} }
+  return ok;
+}
+$('recBk').onclick = async () => { $('recBk').disabled = true; const ok = await reciboAlBunker(recV); $('recBk').disabled = false;
+  if (ok) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono del búnker (6160-1991). Desde ahí se le envía al cliente.'; } };
 $('recCli').onclick = async () => {
   window.open(`https://wa.me/${telWA(recV.tel)}?text=${encodeURIComponent(textoRecibo(recV))}`, '_blank');
   recEnviado = true;
@@ -1276,7 +1293,7 @@ function pintarHist(){
     + (h.nota ? `<div class="nota">“${esc(h.nota)}”</div>` : '') + `<div class="who">${fechaHora(h.en)} · ${esc(quien(h.por))}</div></div><span class="amt">${money(r.total ?? r.monto)}</span></li>`).join('')
     : '<li class="empty">Sin cambios todavía.</li>';
 }
-const NOV_KEY = 'rb-novedades-21dic';
+const NOV_KEY = 'rb-novedades-21dic-b';
 function novedades(){
   if (dueno) return; try { if (localStorage.getItem(NOV_KEY + yo)) return; } catch (e) {}
   if (new Date() < new Date('2026-12-19T00:00:00-05:00')) return;
@@ -1287,7 +1304,7 @@ function novedades(){
     '↩ <b>Devolución:</b> si el cliente devuelve la pieza, toca Devolución. Sale de las ventas y la pieza vuelve a estar disponible.',
     '🚫 <b>Pieza ya vendida:</b> la caja no deja venderla otra vez (ni a ti ni a Hilario). Si la venta anterior está mal, se corrige con Editar o Devolución.'
   ] : [
-    '📲 <b>El WhatsApp del cliente es obligatorio.</b> Sin el número real del cliente la venta no se guarda. Al guardar, toca <b>Enviar recibo al cliente</b> con el cliente presente.',
+    '📲 <b>El WhatsApp del cliente es obligatorio.</b> Sin el número real del cliente la venta no se guarda. Al guardar, el recibo se manda solo al teléfono del búnker (6160-1991) y desde ahí le llega al cliente.',
     '💸 <b>Si olvidas apuntar una venta o apuntas mal una pieza</b>, se te descuenta el 10% de esa venta.',
     '🚫 <b>Ya no hay botón Borrar.</b>',
     '✏️ <b>Si te equivocaste:</b> toca <b>Editar</b> en la venta, corrige (número, precio, vendedor o pago) y escribe por qué te equivocaste.',
@@ -1309,7 +1326,7 @@ function item(r, papelera){
     : (r._t === 'ventas' ? `<button data-a="rec" ${k}>Recibo</button>` : '') + (puedoTocar(r) ? `${r._t === 'ventas' ? `<button class="bed" data-a="edit" ${k}>✏️ Editar</button>${rol !== 'vendedor' && r.vendedor ? `<button data-a="com" ${k}>Comisión</button>` : ''}<button class="bdev" data-a="dev" ${k}>↩ Devolución</button>` : ''}${puedeBorrar() ? `<button data-a="del" ${k}>Borrar</button>` : ''}` : '');
   const ultNota = [...(r.hist||[])].reverse().find(h => h.nota);
   const editado = ((r.hist||[]).length > 1 ? '<span class="tag">editado</span>' : '') + (papelera ? (r.devolucion ? '<span class="tag dev">DEVOLUCIÓN</span>' : '<span class="tag bor">BORRADA</span>') : '');
-  const recTag = r._t === 'ventas' && !papelera && rol !== 'vendedor' && String(r.fecha || '') >= '2026-12-21' ? (r.reciboEnviado ? '<span class="tag dev">✓ recibo</span>' : '<span class="tag bor">sin recibo</span>') : '';
+  const recTag = r._t === 'ventas' && !papelera && rol !== 'vendedor' && String(r.fecha || '') >= '2026-12-21' ? (r.reciboEnviado || r.reciboBunker ? '<span class="tag dev">✓ recibo</span>' : '<span class="tag bor">sin recibo</span>') : '';
   const notaH = (recTag ? `<div>${recTag}</div>` : '') + (papelera ? `<div class="nota">${r.devolucion ? '↩ Devuelta' : '🗑 Borrada'} el ${fechaHora(r.borradoEn)} por ${esc(quien(r.borradoPor))}${r.motivo ? ': ' + esc(r.motivo) : ''}</div>` : (ultNota ? `<div class="nota">✏️ ${esc(quien(ultNota.por))}: ${esc(ultNota.nota)}</div>` : ''));
   const ico = r._t === 'gastos' ? (r.tipo === 'abono' ? '↩' : r.tipo === 'deuda' ? '⚑' : (CATS[r.cat] || CATS.otros).i) : '—';
   const extra = [r.cliente ? 'Cliente: ' + r.cliente : '', r.cantidad > 1 ? r.cantidad + ' unidades' : '', r.vendedor ? 'Vendió: ' + r.vendedor + (rol !== 'vendedor' && r.comision != null ? ` (${r.comPct}% = ${money(r.comision)})` : '') : '', r.pago || '', r.origen ? 'Llegó por: ' + r.origen : '', r.fallos && r.fallos.length ? 'Falló: día ' + r.fallos.join(', ') : ''].filter(Boolean).join(' · ');
