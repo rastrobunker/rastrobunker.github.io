@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#c2001f">
 <meta name="robots" content="noindex">
 <title>Rastro Búnker · Caja</title>
-<link rel="manifest" href="caja.webmanifest"><meta name="apple-mobile-web-app-title" content="Caja Búnker">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="caja.webmanifest"><meta name="apple-mobile-web-app-title" content="Caja">
+<link rel="icon" href="caja-192.png">
+<link rel="apple-touch-icon" href="caja-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -130,7 +130,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 (function(){ const q=new URLSearchParams(location.search); if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(!q.has('instalar')||matchMedia('(display-mode: standalone)').matches) return;
   const $=i=>document.getElementById(i), av='avisos.html?p='+encodeURIComponent(q.get('p')||'equipo'); let ev=null; $('insta').style.display='block';
-  const fin=()=>{ $('instaB').textContent='🔔 AHORA ACTIVA LOS AVISOS'; $('instaB').onclick=()=>location.href=av; $('instaT').textContent='✅ Ya tienes el ícono "Caja Búnker" en tu teléfono.'; };
+  const fin=()=>{ $('instaB').textContent='🔔 AHORA ACTIVA LOS AVISOS'; $('instaB').onclick=()=>location.href=av; $('instaT').textContent='✅ Ya tienes el ícono "Caja" en tu teléfono.'; };
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); ev=e; }); addEventListener('appinstalled',fin);
   $('instaB').onclick=async()=>{ if(ev){ ev.prompt(); const c=await ev.userChoice; ev=null; if(c.outcome==='accepted') fin(); return; }
     $('instaT').innerHTML='Toca los <b>tres puntitos ⋮</b> de Chrome (arriba a la derecha) ▸ <b>Agregar a pantalla principal</b> ▸ <b>Instalar</b>.<br><br><a href="'+av+'" style="color:inherit">Ya lo hice, activar los avisos ▸</a>'; };
