@@ -126,14 +126,20 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 <body>
 <header><div class="row"><h1>Rastro Búnker<small>Caja: ventas y gastos</small></h1><span id="sync">Conectando…</span><a href="subir.html" style="margin-left:8px;padding:5px 10px;border:1px solid currentColor;border-radius:8px;color:inherit;text-decoration:none;font-size:15px;white-space:nowrap;opacity:.9">📷 Subir fotos</a></div></header>
 <div id="insta" style="display:none;max-width:720px;margin:12px auto;padding:0 12px"><button class="btn" id="instaB" style="font-size:22px;padding:18px">📲 INSTALAR LA CAJA EN ESTE TELÉFONO</button><p id="instaT" style="text-align:center"></p></div>
-<script>/* 22-dic: caja.html?instalar=1&p=bunker1|equipo : botón para el acceso directo y, después, los avisos */
+<script>/* 22-dic: caja.html?instalar=1&p=bunker1|equipo : botón para el acceso directo y, después, los avisos.
+   Si el link se abrió dentro del ícono viejo del catálogo o en otro navegador, ahí no se puede instalar: se manda a Chrome */
 (function(){ const q=new URLSearchParams(location.search); if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(!q.has('instalar')||matchMedia('(display-mode: standalone)').matches) return;
-  const $=i=>document.getElementById(i), av='avisos.html?p='+encodeURIComponent(q.get('p')||'equipo'); let ev=null; $('insta').style.display='block';
-  const fin=()=>{ $('instaB').textContent='🔔 AHORA ACTIVA LOS AVISOS'; $('instaB').onclick=()=>location.href=av; $('instaT').textContent='✅ Ya tienes el ícono "Caja" en tu teléfono.'; };
+  if(!q.has('instalar')) return;
+  const $=i=>document.getElementById(i), av='avisos.html?p='+encodeURIComponent(q.get('p')||'equipo'), ua=navigator.userAgent, android=/android/i.test(ua); let ev=null; $('insta').style.display='block';
+  const dentro=matchMedia('(display-mode: standalone)').matches, otro=/SamsungBrowser|MiuiBrowser|HuaweiBrowser|HeyTap|VivoBrowser|OPR\/|EdgA|Firefox|DuckDuckGo|; wv\)/i.test(ua);
+  if(android&&(dentro||otro)){ $('instaB').textContent='1️⃣ ABRIR EN CHROME';
+    $('instaT').innerHTML='Desde aquí no se puede instalar. Toca el botón rojo y sigue en Chrome.'+(dentro?'<br><br>Si abriste esto desde el ícono <b>Caja</b> rojo, ya la tienes instalada ✅':'');
+    $('instaB').onclick=()=>location.href='intent://rastrobunker.github.io/caja.html'+location.search+'#Intent;scheme=https;package=com.android.chrome;end'; return; }
+  const fin=()=>{ $('instaB').textContent='🔔 AHORA ACTIVA LOS AVISOS'; $('instaB').onclick=()=>location.href=av; $('instaT').textContent='✅ Listo. Busca el ícono rojo "Caja" en tu teléfono.'; };
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); ev=e; }); addEventListener('appinstalled',fin);
-  $('instaB').onclick=async()=>{ if(ev){ ev.prompt(); const c=await ev.userChoice; ev=null; if(c.outcome==='accepted') fin(); return; }
-    $('instaT').innerHTML='Toca los <b>tres puntitos ⋮</b> de Chrome (arriba a la derecha) ▸ <b>Agregar a pantalla principal</b> ▸ <b>Instalar</b>.<br><br><a href="'+av+'" style="color:inherit">Ya lo hice, activar los avisos ▸</a>'; };
+  $('instaB').onclick=async()=>{ for(let i=0;!ev&&i<12;i++){ $('instaB').textContent='Preparando…'; await new Promise(r=>setTimeout(r,250)); } $('instaB').textContent='📲 INSTALAR LA CAJA EN ESTE TELÉFONO';
+    if(ev){ try{ ev.prompt(); const c=await ev.userChoice; ev=null; if(c.outcome==='accepted') fin(); return; }catch(e){ $('instaT').textContent='Toca el botón otra vez.'; return; } }
+    $('instaT').innerHTML='<b>Hazlo así:</b><br>1. Toca los <b>tres puntitos ⋮</b> de Chrome, arriba a la derecha.<br>2. Toca <b>Agregar a pantalla principal</b>.<br>3. Toca <b>Instalar</b> o <b>Crear acceso directo</b>.<br><br>Si en vez de eso dice <b>"Abrir Rastro Búnker"</b>, borra primero ese ícono viejo del teléfono y vuelve a abrir este link.<br><br><a href="'+av+'" style="color:inherit">Ya lo hice, activar los avisos ▸</a>'; };
 })();</script>
 <section id="login">
   <div class="card"><h2>Entrar a la caja</h2>
