@@ -1213,7 +1213,7 @@ const nombreArchivo = () => `recibo-${recV.items ? 'varias' : (recV.codigo || 'v
 $('recShare').onclick = async () => {
   if (!recBlob) return;
   const file = new File([recBlob], nombreArchivo(), {type: 'image/png'});
-  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); } catch(e) {} /* 22-dic: sin texto; con texto WhatsApp manda solo el texto y se pierde la imagen */ }
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: textoRecibo(recV)}); } catch(e) {} /* imagen + pie de foto (texto del recibo) */ }
   else { $('recDl').click(); alert('Este teléfono no permite compartir la imagen directo: se descargó para que la adjuntes en WhatsApp.'); }
 };
 /* 21-dic-2026: el recibo lo envía el teléfono del búnker (6160-1991), no el de quien apunta, para que los clientes queden en el número del negocio */
