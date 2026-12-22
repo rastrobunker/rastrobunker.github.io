@@ -394,7 +394,7 @@ def _caja_cat():
         lado = p.get('lado') or ''
         nom = ' '.join(x for x in [p['categoria'], p['marca'], p['modelo'], p['anio'], lado if lado in ('LH', 'RH') else ''] if x)
         if 'NEW' in (p.get('condicion') or '').upper() and (p.get('condicion') or '').upper() != 'NEW': nom += ' (Nuevo)'
-        cat[p['codigo']] = [nom, p['precio'], bool(p.get('vendido'))]
+        cat[p['codigo']] = [nom, p['precio'], bool(p.get('vendido')), p['id']]  # 4º = id (foto f/<id>.webp en la lista de ventas)
         if (p.get('cantidad') or 1) > 1: cant[p['codigo']] = p['cantidad']
         if p.get('partes'): partes[p['codigo']] = [[x['k'], x['n']] + ([x['p']] if x.get('p') else []) for x in p['partes']]
     for nombre, val in (('CAT', cat), ('CAT_CANT', cant), ('PARTES', partes)):
