@@ -18,7 +18,7 @@
 <div class="c paso"><i>4</i><div>Toca <b>Agregar</b> (arriba a la derecha)</div></div>
 <div class="c paso"><i>5</i><div>Sal de aquí y abre el ícono nuevo <b>Avisos Búnker</b><br><img src="icon-192.png" alt="" style="width:64px;border-radius:14px;margin-top:8px"></div></div>
 </div>
-<div id="uno" style="display:none"><button class="g big" id="unoB">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p><button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button></div>
+<div id="uno" style="display:none"><button class="g big" id="unoB">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p><button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button><p style="text-align:center;margin-top:26px">Solo para Búnker Nº1:</p><button class="s" id="b1B">🧾 Soy Búnker Nº1, activar también los recibos</button></div>
 <div id="app" style="display:none">
 <button class="g big" onclick="activar('avisos')">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p>
 <button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button></div>
@@ -31,7 +31,8 @@ const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 if(IOS){ document.getElementById('normal').style.display='none'; document.getElementById(APP?'app':'ios').style.display='block'; if(!APP) document.getElementById('tit').textContent='📱 Haz estos 5 pasos'; }
 const PP=new URLSearchParams(location.search).get('p');
 if(PP&&!IOS){ document.getElementById('normal').style.display='none'; document.getElementById('uno').style.display='block';
-  document.getElementById('unoB').onclick=async()=>{ await activar('avisos'); if(PP==='bunker1'&&document.getElementById('m').textContent[0]==='✅'){ await activar('recibos'); if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS y los RECIBOS.'); } else if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS.'); }; }
+  document.getElementById('b1B').onclick=()=>document.getElementById('unoB').onclick(null,1);
+  document.getElementById('unoB').onclick=async(_,b1)=>{ await activar('avisos'); if((b1||PP==='bunker1')&&document.getElementById('m').textContent[0]==='✅'){ await activar('recibos'); if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS y los RECIBOS.'); } else if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS.'); }; }
 const llama=o=>fetch(FN,{method:'POST',headers:{Authorization:'Bearer '+K,apikey:K,'Content-Type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json());
 function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 async function activar(canal){
