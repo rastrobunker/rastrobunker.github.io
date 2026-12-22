@@ -1,23 +1,21 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Enviar recibo · Rastro Búnker</title><link rel="icon" href="icon-192.png">
-<style>body{margin:0;font:18px system-ui,sans-serif;background:#111;color:#eee;padding:14px}img{width:100%;border-radius:12px;display:block;margin:0 0 12px;background:#222;min-height:120px}
-button{width:100%;font:700 20px system-ui;padding:17px;border:0;border-radius:12px;margin:0 0 12px;cursor:pointer}.g{background:#22a559;color:#fff}.b{background:#1f6feb;color:#fff}
-p{color:#bbb;margin:4px 0 12px}#m{font-weight:600;white-space:pre-wrap}</style></head><body>
-<p id="cli"></p>
-<button class="g" id="b1">1️⃣ Abrir chat del cliente</button>
-<button class="b" id="b2">2️⃣ Enviar recibo (imagen + texto)</button>
-<p>Primero abre el chat y envía el saludo. Después toca el botón 2, elige <b>WhatsApp Business</b> y el chat del cliente (sale de primero).</p>
-<div id="m"></div><img id="img" alt="Recibo">
+<style>body{margin:0;font:18px system-ui,sans-serif;background:#111;color:#eee;padding:14px}img{width:100%;border-radius:12px;display:block;margin:12px 0;background:#222;min-height:120px}
+.tel{text-align:center;font-size:32px;font-weight:800;margin:4px 0 10px}button{width:100%;font:800 24px system-ui;padding:24px 14px;border:0;border-radius:14px;cursor:pointer;background:#22a559;color:#fff}button:disabled{background:#444}
+.chat{display:block;text-align:center;color:#8ab4f8;padding:14px 6px 4px}p{color:#bbb;margin:12px 0 0;text-align:center}#m{font-weight:600;color:#e89a4a}</style></head><body>
+<div class="tel" id="cli"></div>
+<button id="b" disabled>Cargando recibo…</button>
+<p>Toca el botón ▸ <b>WhatsApp Business</b> ▸ el chat del cliente ▸ <b>Enviar</b>.<br>El número ya queda copiado: pégalo en la lupa 🔍 para encontrarlo.</p>
+<a class="chat" id="chat">¿No sale el cliente? Salúdalo primero aquí</a>
+<p id="m"></p><img id="img" alt="Recibo">
 <script>
-const q=new URLSearchParams(location.search), img=q.get('i')||'', tel=(q.get('tel')||'').replace(/\D/g,''), txt=q.get('t')||'';
-document.getElementById('img').src=img;
-document.getElementById('cli').textContent='Cliente: '+(q.get('c')||'—')+' · WhatsApp '+tel.replace(/(\d{4})(\d{4})/,'$1-$2');
-document.getElementById('b1').onclick=()=>{location.href='https://wa.me/507'+tel+'?text='+encodeURIComponent('Hola 👋 le saluda Rastro Búnker. Aquí le enviamos el comprobante de su compra.');};
-document.getElementById('b2').onclick=async()=>{
-  const m=t=>document.getElementById('m').textContent=t;
-  try{ m('Preparando…'); const b=await (await fetch(img)).blob(); const f=new File([b],'recibo-rastro-bunker.jpg',{type:b.type||'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],text:txt}); m(''); }
-    else m('⚠ Este teléfono no deja compartir la imagen. Mantén presionada la imagen de abajo ▸ Compartir.');
-  }catch(e){ if(e.name!=='AbortError') m('⚠ '+e.message); else m(''); }
-};
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),img=q.get('i')||'',tel=(q.get('tel')||'').replace(/\D/g,''),txt=q.get('t')||'';let f=null;
+$('cli').textContent=(q.get('c')?q.get('c')+' · ':'')+tel.replace(/(\d{4})(\d{4})/,'$1-$2'); $('img').src=img;
+$('chat').href='https://wa.me/507'+tel+'?text='+encodeURIComponent('Hola 👋 le saluda Rastro Búnker. Enseguida le enviamos el comprobante de su compra.');
+/* la foto se baja antes de tocar el botón: así el menú de compartir abre al instante */
+(async()=>{try{const r=await fetch(img);if(!r.ok)throw new Error(r.status);const b=await r.blob();f=new File([b],'recibo-rastro-bunker.jpg',{type:b.type||'image/jpeg'});$('b').disabled=false;$('b').textContent='📤 ENVIAR RECIBO';}
+catch(e){$('b').textContent='⚠ No cargó el recibo';$('m').textContent='Revisa el internet y vuelve a abrir el aviso.';}})();
+$('b').onclick=async()=>{ if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('m').textContent='⚠ Este teléfono no deja compartir la foto. Deja el dedo sobre la imagen ▸ Compartir.';return;}
+ try{navigator.clipboard.writeText('+507'+tel).catch(()=>{});}catch(e){}
+ try{await navigator.share({files:[f],text:txt});}catch(e){if(e.name!=='AbortError')$('m').textContent='⚠ '+e.message;} };
 </script></body></html>
