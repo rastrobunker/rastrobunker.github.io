@@ -1,21 +1,17 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Enviar recibo · Rastro Búnker</title><link rel="icon" href="icon-192.png">
 <style>body{margin:0;font:18px system-ui,sans-serif;background:#111;color:#eee;padding:14px}img{width:100%;border-radius:12px;display:block;margin:12px 0;background:#222;min-height:120px}
-.tel{text-align:center;font-size:32px;font-weight:800;margin:4px 0 10px}button{width:100%;font:800 24px system-ui;padding:24px 14px;border:0;border-radius:14px;cursor:pointer;background:#22a559;color:#fff}button:disabled{background:#444}
-.chat{display:block;text-align:center;color:#8ab4f8;padding:14px 6px 4px}p{color:#bbb;margin:12px 0 0;text-align:center}#m{font-weight:600;color:#e89a4a}</style></head><body>
-<div class="tel" id="cli"></div>
-<button id="b" disabled>Cargando recibo…</button>
-<p>Toca el botón ▸ <b>WhatsApp Business</b> ▸ el chat del cliente ▸ <b>Enviar</b>.<br>El número ya queda copiado: pégalo en la lupa 🔍 para encontrarlo.</p>
-<a class="chat" id="chat">¿No sale el cliente? Salúdalo primero aquí</a>
-<p id="m"></p><img id="img" alt="Recibo">
+.tel{text-align:center;font-size:32px;font-weight:800;margin:4px 0 10px}.b{display:block;text-align:center;text-decoration:none;font:800 24px system-ui;padding:26px 14px;border-radius:14px;background:#22a559;color:#fff}p{color:#bbb;margin:12px 0;text-align:center}
+#msg{white-space:pre-wrap;background:#1f3d2b;border-radius:12px;padding:14px;font-size:16px;overflow-wrap:anywhere}</style></head><body>
+<div class="tel" id="cli"></div><a class="b" id="b">📤 ENVIAR RECIBO AL CLIENTE</a>
+<p>Se abre el chat del cliente con todo escrito. Solo toca <b>Enviar</b> ➤</p>
+<div id="msg"></div><img id="img" alt="Recibo">
 <script>
-const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),img=q.get('i')||'',tel=(q.get('tel')||'').replace(/\D/g,''),txt=q.get('t')||'';let f=null;
-$('cli').textContent=(q.get('c')?q.get('c')+' · ':'')+tel.replace(/(\d{4})(\d{4})/,'$1-$2'); $('img').src=img;
-$('chat').href='https://wa.me/507'+tel+'?text='+encodeURIComponent('Hola 👋 le saluda Rastro Búnker. Enseguida le enviamos el comprobante de su compra.');
-/* la foto se baja antes de tocar el botón: así el menú de compartir abre al instante */
-(async()=>{try{const r=await fetch(img);if(!r.ok)throw new Error(r.status);const b=await r.blob();f=new File([b],'recibo-rastro-bunker.jpg',{type:b.type||'image/jpeg'});$('b').disabled=false;$('b').textContent='📤 ENVIAR RECIBO';}
-catch(e){$('b').textContent='⚠ No cargó el recibo';$('m').textContent='Revisa el internet y vuelve a abrir el aviso.';}})();
-$('b').onclick=async()=>{ if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('m').textContent='⚠ Este teléfono no deja compartir la foto. Deja el dedo sobre la imagen ▸ Compartir.';return;}
- try{navigator.clipboard.writeText('+507'+tel).catch(()=>{});}catch(e){}
- try{await navigator.share({files:[f],text:txt});}catch(e){if(e.name!=='AbortError')$('m').textContent='⚠ '+e.message;} };
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),img=q.get('i')||'',tel=(q.get('tel')||'').replace(/\D/g,'');
+const L=(q.get('t')||'').split('\n').filter(x=>/^(Pieza|Total)/.test(x)).join('\n'), nom=img.split('/').pop(), link=/^[a-z0-9]{20,40}\.(jpg|png)$/.test(nom)?'https://rastrobunker.github.io/r.html?r='+nom:'';
+const txt='Hola 👋 Le saluda *Rastro Búnker*. Gracias por su compra.\n\n🧾 *Este es el recibo de su pieza*\n'+L+(link?'\n\nVea su recibo aquí 👇\n'+link:'')+'\n\n⚠️ *GARANTÍA: 3 DÍAS HÁBILES*\nTiene 3 días hábiles para revisar que la pieza esté bien y le quede a su auto. *Pasado ese plazo no hay devolución.*';
+$('cli').textContent=(q.get('c')?q.get('c')+' · ':'')+tel.replace(/(\d{4})(\d{4})/,'$1-$2'); $('msg').textContent=txt; if(img)$('img').src=img; else $('img').remove();
+const e=encodeURIComponent(txt), wa='https://wa.me/507'+tel+'?text='+e;
+/* Android: abre WhatsApp Business (no el normal); si no está instalado, abre el enlace de siempre */
+$('b').href=/android/i.test(navigator.userAgent)?'intent://send?phone=507'+tel+'&text='+e+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url='+encodeURIComponent(wa)+';end':wa;
 </script></body></html>

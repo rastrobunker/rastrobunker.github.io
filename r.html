@@ -1,0 +1,9 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Recibo de su compra · Rastro Búnker</title><link rel="icon" href="icon-192.png">
+<meta property="og:title" content="Recibo de su compra · Rastro Búnker"><meta property="og:description" content="Garantía: 3 días hábiles para revisar su pieza."><meta property="og:image" content="https://rastrobunker.github.io/icon-512.png"><meta property="og:type" content="website">
+<style>body{margin:0 auto;max-width:560px;font:19px/1.4 system-ui,sans-serif;background:#111;color:#eee;padding:14px}img{width:100%;border-radius:12px;display:block;min-height:200px;background:#1c1c1e}.g{background:#c2001f;color:#fff;border-radius:12px;padding:14px;margin:0 0 14px;text-align:center}.g b{font-size:23px;display:block}a{display:block;text-align:center;background:#22a559;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:16px;margin-top:14px}</style></head><body>
+<div class="g"><b>⚠️ Garantía: 3 días hábiles</b>Revise su pieza dentro de ese plazo. Después no hay devolución.</div>
+<img id="i" alt="Recibo de compra"><a id="d" download>Guardar mi recibo</a>
+<script>const n=new URLSearchParams(location.search).get('r')||'',i=document.getElementById('i'),d=document.getElementById('d');
+if(/^[a-z0-9]{20,40}\.(jpg|png)$/.test(n)){i.src='https://pumdulcvvnxsdagnysur.supabase.co/storage/v1/object/public/recibos/r/'+n;d.href=i.src+'?download=recibo-rastro-bunker.'+n.split('.')[1];}
+else{i.remove();d.remove();document.body.insertAdjacentHTML('beforeend','<p>Este link de recibo no está completo. Escríbanos al 6160-1991.</p>');}</script></body></html>
