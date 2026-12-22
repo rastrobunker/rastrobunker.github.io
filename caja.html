@@ -573,7 +573,7 @@ let carro = [];
 function piezaForm(){
   const codigo = normCod($('vCod').value), nombre = $('vNom').value.trim(), tot = $('vTot').value.trim();
   if (!codigo && !nombre && !tot) return null;
-  const total = parseFloat(tot.replace(',', '.')), sinInventario = $('vSinInv').checked || (codigo && !CAT[codigo]);
+  const total = parseFloat(tot.replace(',', '.')), sinInventario = codigo ? !CAT[codigo] : $('vSinInv').checked; /* 22-dic: si el código está en el catálogo, siempre se marca vendida aunque toquen la casilla */
   if (!codigo && !sinInventario) throw 'Escribe el número de pieza, o marca "Pieza sin inventario".';
   if (!nombre) throw 'Falta el nombre de la pieza.';
   if (!(total >= 0)) throw 'Escribe el total cobrado de esa pieza.';
