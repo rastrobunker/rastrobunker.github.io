@@ -1199,9 +1199,12 @@ $('recShare').onclick = async () => {
 async function reciboAlBunker(v){
   if (telValido(v.tel)) return false;
   const tel = telLimpio(v.tel), wa = `https://wa.me/507${tel}?text=${encodeURIComponent(textoRecibo(v))}`;
-  const q = new URLSearchParams({title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), tags: 'receipt', priority: 'urgent', click: wa,
-    actions: `view, Enviar recibo al cliente, ${wa}, clear=true`});
-  const ok = await ntfy(q, `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}\nToca el botón y luego Enviar en WhatsApp.`, RECIBOS);
+  /* 22-dic: se manda en JSON; en la URL el link de WhatsApp (con "=") rompía el botón y ntfy rechazaba el aviso */
+  const msg = {topic: RECIBOS, title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), tags: ['receipt'], priority: 5, click: wa,
+    actions: [{action: 'view', label: 'Enviar recibo al cliente', url: wa, clear: true}],
+    message: `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}\nToca el botón y luego Enviar en WhatsApp.`};
+  const ir = () => fetch('https://ntfy.sh/', {method: 'POST', body: JSON.stringify(msg)}).then(async r => { if (!r.ok) throw new Error('ntfy ' + r.status + ' ' + (await r.text()).slice(0, 120)); });
+  const ok = await ir().catch(() => new Promise(k => setTimeout(k, 3000)).then(ir)).then(() => true).catch(e => { console.warn('Recibo no enviado', e); avisoNoSalio(String(e && e.message || e)); return false; });
   if (ok) for (const x of (v.items || [v])) { if (!x._id) continue; try { await updateDoc(doc(fs, 'ventas', x._id), {reciboBunker: ahora(), reciboTel: tel}); } catch(e) {} }
   return ok;
 }
