@@ -1,8 +1,7 @@
-// Rastro Bunker - service worker minimo.
-// Existe para que Chrome pueda INSTALAR el sitio como app (WebAPK) y el icono
-// salga sin el badge del navegador. A proposito NO cachea el catalogo:
-// si lo cacheara, al publicar un lote nuevo el celular seguiria viendo el viejo.
-const VERSION = 'rb-v3';
+// Rastro Bunker - service worker.
+// 1) Permite INSTALAR el sitio como app (no cachea el catalogo a proposito).
+// 2) Recibe los avisos de la caja (Web Push): recibos para el telefono del bunker y ventas para el dueño.
+const VERSION = 'rb-v4';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -21,4 +20,28 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
   );
+});
+
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Rastro Búnker', body: e.data ? e.data.text() : '' }; }
+  const opt = {
+    body: d.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    image: d.image || undefined,
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    requireInteraction: !!d.accion,
+    vibrate: [200, 100, 200],
+    data: { url: d.url || 'caja.html' },
+    actions: d.accion ? [{ action: 'abrir', title: d.accion }] : []
+  };
+  e.waitUntil(self.registration.showNotification(d.title || 'Rastro Búnker', opt));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || 'caja.html', self.registration.scope).href;
+  e.waitUntil(clients.openWindow(url));
 });

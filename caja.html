@@ -366,9 +366,15 @@ const enSaldo = v => String(v.fecha) >= SALDO_DESDE || (String(v.fecha) >= '2026
 const AVISOS = 'rb-avisos-334c8ec66412'; // tema de la app ntfy para las notificaciones de venta
 /* manda el aviso al teléfono; si no sale (sin internet, ntfy caído o con límite), se avisa en pantalla en vez de callarse */
 const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono del búnker (6160-1991): ahí llegan los recibos para enviar al cliente
-function ntfy(q, body, tema){
-  const ir = () => fetch(`https://ntfy.sh/${tema || AVISOS}?${q}`, {method: 'POST', body}).then(r => { if (!r.ok) throw new Error('ntfy respondió ' + r.status); });
+/* 22-dic: ntfy.sh dejó de aceptar envíos desde la caja; ahora los avisos van por Web Push (función "aviso" de Supabase). Los teléfonos se activan en avisos.html */
+const FN_AVISO = 'https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso';
+function push(o){
+  const ir = () => fetch(FN_AVISO, {method: 'POST', headers: {Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON, 'Content-Type': 'application/json'}, body: JSON.stringify(o)})
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('aviso ' + r.status + ' ' + (j.error || '')); if (!j.total) throw new Error('ningún teléfono tiene activados los avisos de ' + o.canal + ' (abre avisos.html en ese teléfono)'); return j; });
   return ir().catch(() => new Promise(ok => setTimeout(ok, 3000)).then(ir)).then(() => true).catch(e => { console.warn('Aviso al teléfono no enviado', e); avisoNoSalio(String(e && e.message || e)); return false; });
+}
+function ntfy(q, body, tema){
+  return push({canal: tema === RECIBOS ? 'recibos' : 'avisos', title: q.get('title') || 'Rastro Búnker', body, url: (q.get('click') || 'caja.html').replace('https://rastrobunker.github.io/', '')});
 }
 function avisoNoSalio(motivo){
   const b = document.createElement('div');
@@ -1221,14 +1227,10 @@ async function reciboAlBunker(v){
   if (telValido(v.tel)) return false;
   await urlRecibo(v);
   const tel = telLimpio(v.tel), wa = `https://wa.me/507${tel}?text=${encodeURIComponent(textoRecibo(v))}`;
-  /* 22-dic: se manda en JSON; en la URL el link de WhatsApp (con "=") rompía el botón y ntfy rechazaba el aviso */
-  const msg = {topic: RECIBOS, title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), tags: ['receipt'], priority: 5, click: wa,
-    actions: [{action: 'view', label: 'Enviar recibo al cliente', url: wa, clear: true}],
-    message: `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}\nToca el botón y luego Enviar en WhatsApp.`};
-  /* 22-dic (3): la imagen ya está en internet (Supabase); ntfy la adjunta desde su enlace. Un solo envío en JSON, sin URL larga */
-  if (v.reciboUrl) { msg.attach = v.reciboUrl; msg.filename = 'recibo-rastro-bunker.jpg'; }
-  const ir = () => fetch('https://ntfy.sh/', {method: 'POST', body: JSON.stringify(msg)}).then(async r => { if (!r.ok) throw new Error('ntfy ' + r.status + ' ' + (await r.text()).slice(0, 120)); });
-  const ok = await ir().catch(() => new Promise(k => setTimeout(k, 3000)).then(ir)).then(() => true).catch(e => { console.warn('Recibo no enviado', e); avisoNoSalio(String(e && e.message || e)); return false; });
+  /* 22-dic (4): aviso por Web Push al teléfono del búnker; al tocarlo abre recibo.html (chat del cliente + imagen con pie de foto) */
+  const pag = 'recibo.html?' + new URLSearchParams({i: v.reciboUrl || '', tel, c: v.cliente || '', t: textoRecibo(v)});
+  const ok = await push({canal: 'recibos', tag: 'rec-' + (v._id || Date.now()), title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), image: v.reciboUrl || undefined, url: pag, accion: 'Enviar recibo al cliente',
+    body: `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}`});
   if (ok) for (const x of (v.items || [v])) { if (!x._id) continue; try { await updateDoc(doc(fs, 'ventas', x._id), {reciboBunker: ahora(), reciboTel: tel}); } catch(e) {} }
   return ok;
 }
