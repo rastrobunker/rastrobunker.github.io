@@ -1183,15 +1183,18 @@ function urlRecibo(v, blob){
 }
 async function subeRecibo(v, blob){
   try {
-    const b = blob || await dibujarRecibo(v);
-    const nom = 'r/' + Array.from(crypto.getRandomValues(new Uint8Array(16)), x => (x % 36).toString(36)).join('') + Date.now().toString(36) + '.png';
-    const r = await fetch(`${SB_URL}/storage/v1/object/recibos/${nom}`, {method: 'POST', headers: {apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'image/png'}, body: b});
-    if (!r.ok) throw new Error('subida ' + r.status);
+    const png = blob || await dibujarRecibo(v);
+    const bm = await createImageBitmap(png), cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height;
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0);
+    const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88));
+    const nom = 'r/' + Array.from(crypto.getRandomValues(new Uint8Array(16)), x => (x % 36).toString(36)).join('') + Date.now().toString(36) + '.jpg';
+    const r = await fetch(`${SB_URL}/storage/v1/object/recibos/${nom}`, {method: 'POST', headers: {apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'image/jpeg'}, body: b});
+    if (!r.ok) throw new Error('subida del recibo ' + r.status + ' ' + (await r.text()).slice(0, 100));
     const url = `${SB_URL}/storage/v1/object/public/recibos/${nom}`;
     v.reciboUrl = url;
     for (const x of (v.items || [v])) { x.reciboUrl = url; if (x._id) try { await updateDoc(doc(fs, 'ventas', x._id), {reciboUrl: url}); } catch(e) {} }
     return url;
-  } catch(e) { console.warn('No se subió la imagen del recibo', e); v._urlP = null; return ''; }
+  } catch(e) { console.warn('No se subió la imagen del recibo', e); v._urlP = null; avisoNoSalio('imagen del recibo: ' + String(e && e.message || e)); return ''; }
 }
 let recNuevo = false, recEnviado = false;
 async function abrirRecibo(v, nuevo){
