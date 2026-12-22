@@ -210,7 +210,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
     <div class="card"><h2 id="gTit">Gastos y abonos del mes</h2><div class="mes"><button id="gPrev" aria-label="Mes anterior">‹</button><div class="lbl" id="gMesLbl"></div><button id="gNext" aria-label="Mes siguiente">›</button></div><ul class="list" id="gList"></ul></div>
     <div class="card"><h2>Comisiones (se pagan el sábado)</h2>
       <div class="mes"><button id="cPrev" aria-label="Semana anterior">‹</button><div class="lbl" id="cLbl"></div><button id="cNext" aria-label="Semana siguiente">›</button></div>
-      <div class="ob">Revendedores 10% · vendedor de planta 2% del total cobrado. Búnker Nº2 y Nº3: al pagar eliges 10% o 15%.</div>
+      <div class="ob">Revendedores 10% · vendedor de planta 2% del total cobrado. Búnker Nº1 y Nº3: al pagar eliges 10% o 15%.</div>
       <div id="cList"></div>
       <button class="btn wa" id="cWa">Enviar comisiones por WhatsApp</button>
     </div>
@@ -252,7 +252,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 <div id="novM"><div class="mbox" id="novBox"></div></div>
 <div id="modal"><div class="mbox">
   <img id="recImg" alt="Recibo">
-  <button class="btn wa" id="recBk">📲 Mandar recibo al teléfono de Búnker Nº2</button>
+  <button class="btn wa" id="recBk">📲 Mandar recibo al teléfono de Búnker Nº1</button>
   <button class="btn sec" id="recCli">📲 Enviar recibo al cliente</button>
   <div class="hint" id="recHint" style="text-align:center">Se abre el WhatsApp del número del cliente. Toca Enviar con el cliente presente.</div>
   <button class="btn sec" id="recShare">📤 Enviar recibo al grupo de reportes</button>
@@ -365,7 +365,7 @@ const DEUDAS_OCULTAS = r => r._id === 'deuda-astrid' || r._id === 'deuda-maxuel'
 const enSaldo = v => String(v.fecha) >= SALDO_DESDE || (String(v.fecha) >= '2026-10-11T05:00:00Z' && JSON.stringify(v).toLowerCase().includes('apv')); // defensa APV vendida el 12-oct sí cuenta
 const AVISOS = 'rb-avisos-334c8ec66412'; // tema de la app ntfy para las notificaciones de venta
 /* manda el aviso al teléfono; si no sale (sin internet, ntfy caído o con límite), se avisa en pantalla en vez de callarse */
-const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono de Búnker Nº2: ahí llegan los recibos para enviar al cliente
+const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono de Búnker Nº1: ahí llegan los recibos para enviar al cliente
 /* 22-dic: ntfy.sh dejó de aceptar envíos desde la caja; ahora los avisos van por Web Push (función "aviso" de Supabase). Los teléfonos se activan en avisos.html */
 const FN_AVISO = 'https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso';
 function push(o){
@@ -657,7 +657,7 @@ const CATS = {
   prestamo:  {n: 'Préstamo a Hilario', i: '🤝'},
   hilario:   {n: 'Pago Hilario', i: '🧑'},
   bunker1:   {n: 'Pago Búnker Nº1', i: '1️⃣', fijo: 100},
-  bunker2:   {n: 'Pago Búnker Nº2', i: '2️⃣', fijo: 20},
+  bunker2:   {n: 'Pago Búnker Nº1', i: '2️⃣', fijo: 20},
   bunker3:   {n: 'Pago Búnker Nº3', i: '3️⃣', fijo: 20},
   claude:    {n: 'Pago Claude', i: '🤖', fijo: 20},
   marketing: {n: 'Marketing', i: '📣', fijo: 100},
@@ -701,7 +701,7 @@ function perLbl(cat, p){
   return p;
 }
 const yaPagoCom = p => r2(datos.gastos.filter(g => !g.borrado && ((esGasto(g) && g.cat === 'comisiones') || g.tipo === 'compagada') && g.periodo === p).reduce((s, g) => s + (+g.monto || 0), 0));
-const esB23 = n => /b[uú]nker/i.test(n) && !/1/.test(n); // Búnker Nº2 y Nº3: se elige 10% o 15% al pagar
+const esB23 = n => /b[uú]nker/i.test(n) && !/1/.test(n); // Búnker Nº1 y Nº3: se elige 10% o 15% al pagar
 const elegirPct = (n, vendido, cuando = 'esta semana') => new Promise(res => { const m = document.createElement('div'); m.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
   m.innerHTML = `<div class="card" style="max-width:420px;width:100%"><h2>Comisión de ${esc(n)}</h2><div class="ob">Vendió ${money(vendido)} ${cuando}. ¿Cuánto se le paga?</div><button class="btn" data-p="10">10% · ${money(r2(vendido * .10))}</button><button class="btn" data-p="15" style="margin-top:8px">15% · ${money(r2(vendido * .15))}</button><button class="link" data-p="" style="margin-top:8px">Cancelar</button></div>`;
   m.onclick = e => { const b = e.target.closest('[data-p]'); if (!b && e.target !== m) return; m.remove(); res(b && b.dataset.p ? +b.dataset.p : null); }; document.body.appendChild(m); });
@@ -785,7 +785,7 @@ const perCom = (sab, n) => 'COM-' + ymd(sab) + '-' + n;
    Leo, Engel, Noemi, Máxuel e Hilario siguen cobrando cada sábado. ---------- */
 const Q_DESDE = '2026-11-21'; // primer sábado que ya va a quincena
 const fijoQ = n => { if (n === PLANTA || /b[uú]nker\s*(#|n[º°o]?\.?)?\s*(1|uno)\b/i.test(n)) return {cat: 'bunker1', sem: 100, nom: 'Búnker Nº1 (vendedor de planta)'};
-  if (/b[uú]nker\s*(#|n[º°o]?\.?)?\s*(2|dos)\b/i.test(n)) return {cat: 'bunker2', sem: 20, nom: 'Búnker Nº2'};
+  if (/b[uú]nker\s*(#|n[º°o]?\.?)?\s*(2|dos)\b/i.test(n)) return {cat: 'bunker2', sem: 20, nom: 'Búnker Nº1'};
   if (/b[uú]nker\s*(#|n[º°o]?\.?)?\s*(3|tres)\b/i.test(n)) return {cat: 'bunker3', sem: 20, nom: 'Búnker Nº3'}; return null; };
 const vaQuin = (n, sab) => !!fijoQ(n) && ymd(sab) >= Q_DESDE;
 // quincena a la que pertenece una semana (por su sábado): 1 al 15 o 16 al fin de mes
@@ -851,7 +851,7 @@ $('cPrev').onclick = () => { semOff--; pintarComisiones(); };
 $('cNext').onclick = () => { if (semOff < 0) { semOff++; pintarComisiones(); } };
 $('cList').onclick = async e => {
   if (e.target.id === 'cQimg') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), R = []; let tot = 0;
-    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
+    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº1'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
       const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0, d = p ? p.deuda : 0;
       if (cat === 'bunker1') { const c = p ? p.com : 0, T = r2(c + f.total); tot += T; R.push({nom, v, nP, f, d, l: [`Comisión 2%: ${money(c)}`], tot: money(T)}); }
       else { const c10 = r2(Math.max(0, v * 0.10 - d)), c15 = r2(Math.max(0, v * 0.15 - d)); tot += c10 + f.total; R.push({nom, v, nP, f, d, l: [`Comisión 10%: ${money(c10)}  ·  15%: ${money(c15)}`], tot: `${money(r2(c10 + f.total))} (10%) o ${money(r2(c15 + f.total))} (15%)`}); } });
@@ -870,7 +870,7 @@ $('cList').onclick = async e => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png');
     return; }
   if (e.target.id === 'cQwa') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), L = [`*Pago quincena ${Q.lbl}* (Búnker Nº1, Nº2 y Nº3)`, '']; let tot = 0;
-    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
+    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº1'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
       const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0;
       L.push(`*${nom}*`, `Vendió ${money(v)} (${nP} pieza${nP === 1 ? '' : 's'})`);
       if (cat === 'bunker1') { const c = p ? p.com : 0; L.push(`Comisión 2%: ${money(c)}`, `Fijo ${f.sem} semana${f.sem === 1 ? '' : 's'}: ${money(f.total)}`, `*Total: ${money(r2(c + f.total))}*`); tot += c + f.total; }
@@ -1210,9 +1210,9 @@ async function abrirRecibo(v, nuevo){
   $('recCli').style.display = ok && rol !== 'vendedor' ? 'block' : 'none';
   $('recBk').style.display = ok ? 'block' : 'none';
   $('recCli').textContent = '📲 Enviar recibo al cliente' + (ok ? ' (' + telLimpio(v.tel).replace(/(\d{4})(\d{4})/, '$1-$2') + ')' : '');
-  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : (v.reciboBunker ? '✅ Ya se mandó al teléfono de Búnker Nº2. Si el cliente no lo recibió, toca el botón otra vez.' : 'El recibo se manda al teléfono de Búnker Nº2 y desde ahí le llega al cliente.');
-  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº2. El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono de Búnker Nº2'; } else $('recHint').textContent = '⚠ No se pudo mandar al teléfono de Búnker Nº2. Toca el botón para intentar de nuevo.'; });
-  else $('recBk').textContent = '📲 Mandar recibo al teléfono de Búnker Nº2';
+  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : (v.reciboBunker ? '✅ Ya se mandó al teléfono de Búnker Nº1. Si el cliente no lo recibió, toca el botón otra vez.' : 'El recibo se manda al teléfono de Búnker Nº1 y desde ahí le llega al cliente.');
+  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº1. El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono de Búnker Nº1'; } else $('recHint').textContent = '⚠ No se pudo mandar al teléfono de Búnker Nº1. Toca el botón para intentar de nuevo.'; });
+  else $('recBk').textContent = '📲 Mandar recibo al teléfono de Búnker Nº1';
   try { recBlob = await dibujarRecibo(v); $('recImg').src = URL.createObjectURL(recBlob); urlRecibo(v, recBlob); }
   catch(e) { alert('No se pudo dibujar el recibo: ' + e.message); }
 }
@@ -1220,18 +1220,18 @@ const nombreArchivo = () => `recibo-${recV.items ? 'varias' : (recV.codigo || 'v
 $('recShare').onclick = async () => {
   if (!recBlob) return;
   const file = new File([recBlob], nombreArchivo(), {type: 'image/png'});
-  /* 22-dic: quien apunta manda el recibo (imagen + pie de foto) al grupo de reportes; Búnker Nº2 se encarga de que le llegue al cliente */
+  /* 22-dic: quien apunta manda el recibo (imagen + pie de foto) al grupo de reportes; Búnker Nº1 se encarga de que le llegue al cliente */
   if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: textoRecibo(recV)}); recGrupo = true;
-      $('recHint').textContent = '✅ Recibo enviado al grupo de reportes. Búnker Nº2 se lo manda al cliente.';
+      $('recHint').textContent = '✅ Recibo enviado al grupo de reportes. Búnker Nº1 se lo manda al cliente.';
       for (const x of (recV.items || [recV])) { if (!x._id) continue; try { await updateDoc(doc(fs, 'ventas', x._id), {reciboGrupo: ahora(), reciboGrupoPor: yo}); } catch(e) {} } } catch(e) {} }
   else { $('recDl').click(); alert('Este teléfono no permite compartir la imagen directo: se descargó para que la adjuntes en WhatsApp.'); }
 };
-/* 21-dic-2026: el recibo lo envía el teléfono de Búnker Nº2, no el de quien apunta, para que los clientes queden en el número del negocio */
+/* 21-dic-2026: el recibo lo envía el teléfono de Búnker Nº1, no el de quien apunta, para que los clientes queden en el número del negocio */
 async function reciboAlBunker(v){
   if (telValido(v.tel)) return false;
   await urlRecibo(v);
   const tel = telLimpio(v.tel), wa = `https://wa.me/507${tel}?text=${encodeURIComponent(textoRecibo(v))}`;
-  /* 22-dic (4): aviso por Web Push al teléfono de Búnker Nº2; al tocarlo abre recibo.html (chat del cliente + imagen con pie de foto) */
+  /* 22-dic (4): aviso por Web Push al teléfono de Búnker Nº1; al tocarlo abre recibo.html (chat del cliente + imagen con pie de foto) */
   const pag = 'recibo.html?' + new URLSearchParams({i: v.reciboUrl || '', tel, c: v.cliente || '', t: textoRecibo(v)});
   const ok = await push({canal: 'recibos', tag: 'rec-' + (v._id || Date.now()), title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), image: v.reciboUrl || undefined, url: pag, accion: 'Enviar recibo al cliente',
     body: `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}`});
@@ -1239,7 +1239,7 @@ async function reciboAlBunker(v){
   return ok;
 }
 $('recBk').onclick = async () => { $('recBk').disabled = true; const ok = await reciboAlBunker(recV); $('recBk').disabled = false;
-  if (ok) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº2. Desde ahí se le envía al cliente.'; } };
+  if (ok) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº1. Desde ahí se le envía al cliente.'; } };
 $('recCli').onclick = async () => {
   window.open(`https://wa.me/${telWA(recV.tel)}?text=${encodeURIComponent(textoRecibo(recV))}`, '_blank');
   recEnviado = true;
@@ -1338,7 +1338,7 @@ function novedades(){
     '↩ <b>Devolución:</b> si el cliente devuelve la pieza, toca Devolución. Sale de las ventas y la pieza vuelve a estar disponible.',
     '🚫 <b>Pieza ya vendida:</b> la caja no deja venderla otra vez (ni a ti ni a Hilario). Si la venta anterior está mal, se corrige con Editar o Devolución.'
   ] : [
-    '📲 <b>El WhatsApp del cliente es obligatorio.</b> Sin el número real del cliente la venta no se guarda. Al guardar, el recibo se manda solo al teléfono de Búnker Nº2 y desde ahí le llega al cliente.',
+    '📲 <b>El WhatsApp del cliente es obligatorio.</b> Sin el número real del cliente la venta no se guarda. Al guardar, el recibo se manda solo al teléfono de Búnker Nº1 y desde ahí le llega al cliente.',
     '💸 <b>Si olvidas apuntar una venta o apuntas mal una pieza</b>, se te descuenta el 10% de esa venta.',
     '🚫 <b>Ya no hay botón Borrar.</b>',
     '✏️ <b>Si te equivocaste:</b> toca <b>Editar</b> en la venta, corrige (número, precio, vendedor o pago) y escribe por qué te equivocaste.',
