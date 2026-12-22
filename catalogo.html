@@ -1,12 +1,13 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Instalar el Catálogo · Rastro Búnker</title>
-<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="catalogo.webmanifest?v=1"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>body{margin:0;font:20px/1.45 system-ui,sans-serif;background:#111;color:#eee;padding:22px;text-align:center}img{width:110px;border-radius:24px;margin:10px}button,a.b{display:block;box-sizing:border-box;width:100%;font:800 23px system-ui;padding:24px 12px;border:0;border-radius:14px;background:#c2001f;color:#fff;margin:14px 0;text-decoration:none}a.b{background:#333}</style></head><body>
 <img src="icon-192.png" alt=""><button id="b">📲 INSTALAR EL CATÁLOGO</button><p id="t"></p><a class="b" href="./">Abrir el catálogo</a>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const $=i=>document.getElementById(i),ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua);let ev=null;
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventListener('appinstalled',()=>{$('t').textContent='✅ Listo. Busca el ícono "Rastro Búnker" en tu teléfono.'});
-if(app){$('b').textContent='ABRIR EN CHROME';$('t').innerHTML='Este link se abrió dentro de otro ícono. Si es <b>Avisos Búnker</b>, bórralo primero.';$('b').onclick=()=>location.href='intent://rastrobunker.github.io/catalogo.html#Intent;scheme=https;package=com.android.chrome;end'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventListener('appinstalled',()=>{$('t').textContent='✅ Listo. Busca el ícono "Catálogo" en tu teléfono.'});
+if(app){$('b').textContent='ABRIR EN CHROME';$('t').innerHTML='Desde aquí no se puede instalar. Toca el botón rojo y sigue en Chrome.';$('b').onclick=()=>location.href='intent://rastrobunker.github.io/catalogo.html#Intent;scheme=https;package=com.android.chrome;end'}
+else if(/android/i.test(ua)&&/SamsungBrowser|MiuiBrowser|HuaweiBrowser|HeyTap|VivoBrowser|OPR\/|EdgA|Firefox|; wv\)/i.test(ua)){$('b').textContent='ABRIR EN CHROME';$('b').onclick=()=>location.href='intent://rastrobunker.github.io/catalogo.html#Intent;scheme=https;package=com.android.chrome;end'}
 else $('b').onclick=async()=>{for(let i=0;!ev&&!ios&&i<12;i++)await new Promise(r=>setTimeout(r,250));
  if(ev){try{ev.prompt();await ev.userChoice;ev=null;return}catch(e){}}
- $('t').innerHTML=ios?'Abre <a href="./" style="color:#8ab4f8">el catálogo</a>, toca <b>•••</b> o <b>⬆ Compartir</b> ▸ <b>Agregar a Inicio</b>.':'Toca los <b>tres puntitos ⋮</b> de Chrome ▸ <b>Agregar a pantalla principal</b> ▸ <b>Instalar</b>.'};</script></body></html>
+ $('t').innerHTML=ios?'Abre <a href="./" style="color:#8ab4f8">el catálogo</a>, toca <b>•••</b> o <b>⬆ Compartir</b> ▸ <b>Agregar a Inicio</b>.':'<b>Hazlo así:</b><br>1. Toca <b>Abrir el catálogo</b> aquí abajo.<br>2. Toca los <b>tres puntitos ⋮</b> de Chrome, arriba.<br>3. <b>Agregar a pantalla principal</b> ▸ <b>Crear acceso directo</b> o <b>Instalar</b>.'};</script></body></html>
