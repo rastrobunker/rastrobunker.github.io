@@ -1219,10 +1219,10 @@ async function abrirRecibo(v, nuevo){
   $('recShare').className = 'btn wa'; $('recBk').parentNode.insertBefore($('recShare'), $('recBk')); $('recBk').className = 'btn sec'; $('recImg').removeAttribute('src'); $('modal').classList.add('on');
   const ok = !telValido(v.tel);
   $('recCli').style.display = ok && rol !== 'vendedor' ? 'block' : 'none';
-  $('recBk').style.display = ok ? 'block' : 'none';
-  $('recCli').textContent = '📲 Enviar recibo al cliente' + (ok ? ' (' + telLimpio(v.tel).replace(/(\d{4})(\d{4})/, '$1-$2') + ')' : '');
-  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : (v.reciboBunker ? '✅ Ya se mandó al teléfono de Búnker Nº1. Si el cliente no lo recibió, toca el botón otra vez.' : 'El recibo se manda al teléfono de Búnker Nº1 y desde ahí le llega al cliente.');
-  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº1. El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono de Búnker Nº1'; } else $('recHint').textContent = '⚠ No se pudo mandar al teléfono de Búnker Nº1. Toca el botón para intentar de nuevo.'; });
+  $('recBk').style.display = 'none'; /* se manda solo al guardar; sale únicamente si falló */
+  $('recCli').textContent = '📲 Enviar directo al cliente' + (ok ? ' (' + telLimpio(v.tel).replace(/(\d{4})(\d{4})/, '$1-$2') + ')' : '');
+  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : '';
+  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº1. El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono de Búnker Nº1'; } else { $('recBk').style.display = 'block'; $('recHint').textContent = '⚠ El recibo no le llegó a Búnker Nº1. Toca el botón para mandarlo otra vez.'; } });
   else $('recBk').textContent = '📲 Mandar recibo al teléfono de Búnker Nº1';
   try { recBlob = await dibujarRecibo(v); $('recImg').src = URL.createObjectURL(recBlob); urlRecibo(v, recBlob); }
   catch(e) { alert('No se pudo dibujar el recibo: ' + e.message); }
@@ -1252,7 +1252,12 @@ async function reciboAlBunker(v){
 $('recBk').onclick = async () => { $('recBk').disabled = true; const ok = await reciboAlBunker(recV); $('recBk').disabled = false;
   if (ok) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº1. Desde ahí se le envía al cliente.'; } };
 $('recCli').onclick = async () => {
-  window.open(`https://wa.me/${telWA(recV.tel)}?text=${encodeURIComponent(textoRecibo(recV))}`, '_blank');
+  /* 22-dic: mismo mensaje que recibo.html: quiénes somos, link del recibo y garantía; en Android abre WhatsApp Business */
+  $('recCli').disabled = true; const url = await urlRecibo(recV, recBlob); $('recCli').disabled = false;
+  const L = textoRecibo(recV).split('\n').filter(x => /^(Pieza|Total)/.test(x)).join('\n');
+  const e = encodeURIComponent('Hola 👋 Le saluda *Rastro Búnker*. Gracias por su compra.\n\n🧾 *Este es el recibo de su pieza*\n' + L + (url ? '\n\nVea su recibo aquí 👇\nhttps://rastrobunker.github.io/r.html?r=' + url.split('/').pop() : '') + '\n\n⚠️ *GARANTÍA: 3 DÍAS HÁBILES*\nTiene 3 días hábiles para revisar que la pieza esté bien y le quede a su auto. *Pasado ese plazo no hay devolución.*');
+  const wa = `https://wa.me/${telWA(recV.tel)}?text=${e}`;
+  location.href = /android/i.test(navigator.userAgent) ? `intent://send?phone=${telWA(recV.tel)}&text=${e}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(wa)};end` : wa;
   recEnviado = true;
   for (const v of (recV.items || [recV])) { if (!v._id) continue; try { await updateDoc(doc(fs, 'ventas', v._id), {reciboEnviado: ahora(), reciboPor: yo, reciboTel: telLimpio(recV.tel)}); } catch(e) {} }
 };
