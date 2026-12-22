@@ -252,10 +252,10 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 <div id="novM"><div class="mbox" id="novBox"></div></div>
 <div id="modal"><div class="mbox">
   <img id="recImg" alt="Recibo">
-  <button class="btn wa" id="recBk">📲 Mandar recibo al teléfono del búnker</button>
+  <button class="btn wa" id="recBk">📲 Mandar recibo al teléfono de Búnker Nº2</button>
   <button class="btn sec" id="recCli">📲 Enviar recibo al cliente</button>
   <div class="hint" id="recHint" style="text-align:center">Se abre el WhatsApp del número del cliente. Toca Enviar con el cliente presente.</div>
-  <button class="btn sec" id="recShare">Compartir la imagen del recibo</button>
+  <button class="btn sec" id="recShare">📤 Enviar recibo al grupo de reportes</button>
   <button class="btn sec" id="recDl">Descargar imagen</button>
   <button class="btn sec" id="recX">Cerrar</button>
 </div></div>
@@ -365,7 +365,7 @@ const DEUDAS_OCULTAS = r => r._id === 'deuda-astrid' || r._id === 'deuda-maxuel'
 const enSaldo = v => String(v.fecha) >= SALDO_DESDE || (String(v.fecha) >= '2026-10-11T05:00:00Z' && JSON.stringify(v).toLowerCase().includes('apv')); // defensa APV vendida el 12-oct sí cuenta
 const AVISOS = 'rb-avisos-334c8ec66412'; // tema de la app ntfy para las notificaciones de venta
 /* manda el aviso al teléfono; si no sale (sin internet, ntfy caído o con límite), se avisa en pantalla en vez de callarse */
-const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono del búnker (6160-1991): ahí llegan los recibos para enviar al cliente
+const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono de Búnker Nº2: ahí llegan los recibos para enviar al cliente
 /* 22-dic: ntfy.sh dejó de aceptar envíos desde la caja; ahora los avisos van por Web Push (función "aviso" de Supabase). Los teléfonos se activan en avisos.html */
 const FN_AVISO = 'https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso';
 function push(o){
@@ -1202,16 +1202,17 @@ async function subeRecibo(v, blob){
     return url;
   } catch(e) { console.warn('No se subió la imagen del recibo', e); v._urlP = null; avisoNoSalio('imagen del recibo: ' + String(e && e.message || e)); return ''; }
 }
-let recNuevo = false, recEnviado = false;
+let recNuevo = false, recEnviado = false, recGrupo = false;
 async function abrirRecibo(v, nuevo){
-  recV = v; recBlob = null; recNuevo = !!nuevo; recEnviado = !!v.reciboEnviado; $('recImg').removeAttribute('src'); $('modal').classList.add('on');
+  recV = v; recBlob = null; recNuevo = !!nuevo; recEnviado = !!v.reciboEnviado; recGrupo = !!v.reciboGrupo;
+  $('recShare').className = 'btn wa'; $('recBk').parentNode.insertBefore($('recShare'), $('recBk')); $('recBk').className = 'btn sec'; $('recImg').removeAttribute('src'); $('modal').classList.add('on');
   const ok = !telValido(v.tel);
   $('recCli').style.display = ok && rol !== 'vendedor' ? 'block' : 'none';
   $('recBk').style.display = ok ? 'block' : 'none';
   $('recCli').textContent = '📲 Enviar recibo al cliente' + (ok ? ' (' + telLimpio(v.tel).replace(/(\d{4})(\d{4})/, '$1-$2') + ')' : '');
-  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : (v.reciboBunker ? '✅ Ya se mandó al teléfono del búnker. Si el cliente no lo recibió, toca el botón otra vez.' : 'El recibo se manda al teléfono del búnker (6160-1991) y desde ahí le llega al cliente.');
-  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono del búnker (6160-1991). El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono del búnker'; } else $('recHint').textContent = '⚠ No se pudo mandar al teléfono del búnker. Toca el botón para intentar de nuevo.'; });
-  else $('recBk').textContent = '📲 Mandar recibo al teléfono del búnker';
+  $('recHint').textContent = !ok ? 'Esta venta no tiene el WhatsApp del cliente.' : (v.reciboBunker ? '✅ Ya se mandó al teléfono de Búnker Nº2. Si el cliente no lo recibió, toca el botón otra vez.' : 'El recibo se manda al teléfono de Búnker Nº2 y desde ahí le llega al cliente.');
+  if (nuevo && ok) reciboAlBunker(v).then(r => { if (r) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº2. El cliente lo recibe en un momento desde el número del negocio.'; $('recBk').textContent = '📲 Volver a mandar al teléfono de Búnker Nº2'; } else $('recHint').textContent = '⚠ No se pudo mandar al teléfono de Búnker Nº2. Toca el botón para intentar de nuevo.'; });
+  else $('recBk').textContent = '📲 Mandar recibo al teléfono de Búnker Nº2';
   try { recBlob = await dibujarRecibo(v); $('recImg').src = URL.createObjectURL(recBlob); urlRecibo(v, recBlob); }
   catch(e) { alert('No se pudo dibujar el recibo: ' + e.message); }
 }
@@ -1219,15 +1220,18 @@ const nombreArchivo = () => `recibo-${recV.items ? 'varias' : (recV.codigo || 'v
 $('recShare').onclick = async () => {
   if (!recBlob) return;
   const file = new File([recBlob], nombreArchivo(), {type: 'image/png'});
-  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: textoRecibo(recV)}); } catch(e) {} /* imagen + pie de foto (texto del recibo) */ }
+  /* 22-dic: quien apunta manda el recibo (imagen + pie de foto) al grupo de reportes; Búnker Nº2 se encarga de que le llegue al cliente */
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: textoRecibo(recV)}); recGrupo = true;
+      $('recHint').textContent = '✅ Recibo enviado al grupo de reportes. Búnker Nº2 se lo manda al cliente.';
+      for (const x of (recV.items || [recV])) { if (!x._id) continue; try { await updateDoc(doc(fs, 'ventas', x._id), {reciboGrupo: ahora(), reciboGrupoPor: yo}); } catch(e) {} } } catch(e) {} }
   else { $('recDl').click(); alert('Este teléfono no permite compartir la imagen directo: se descargó para que la adjuntes en WhatsApp.'); }
 };
-/* 21-dic-2026: el recibo lo envía el teléfono del búnker (6160-1991), no el de quien apunta, para que los clientes queden en el número del negocio */
+/* 21-dic-2026: el recibo lo envía el teléfono de Búnker Nº2, no el de quien apunta, para que los clientes queden en el número del negocio */
 async function reciboAlBunker(v){
   if (telValido(v.tel)) return false;
   await urlRecibo(v);
   const tel = telLimpio(v.tel), wa = `https://wa.me/507${tel}?text=${encodeURIComponent(textoRecibo(v))}`;
-  /* 22-dic (4): aviso por Web Push al teléfono del búnker; al tocarlo abre recibo.html (chat del cliente + imagen con pie de foto) */
+  /* 22-dic (4): aviso por Web Push al teléfono de Búnker Nº2; al tocarlo abre recibo.html (chat del cliente + imagen con pie de foto) */
   const pag = 'recibo.html?' + new URLSearchParams({i: v.reciboUrl || '', tel, c: v.cliente || '', t: textoRecibo(v)});
   const ok = await push({canal: 'recibos', tag: 'rec-' + (v._id || Date.now()), title: '📲 Enviar recibo a ' + (v.cliente || 'cliente') + ' · ' + money(v.total), image: v.reciboUrl || undefined, url: pag, accion: 'Enviar recibo al cliente',
     body: `${v.codigo ? v.codigo + ' · ' : ''}${v.nombre}\nCliente: ${v.cliente || '—'} · ${tel.replace(/(\d{4})(\d{4})/, '$1-$2')}\nApuntó: ${NOMBRES[yo] || 'equipo'}`});
@@ -1235,7 +1239,7 @@ async function reciboAlBunker(v){
   return ok;
 }
 $('recBk').onclick = async () => { $('recBk').disabled = true; const ok = await reciboAlBunker(recV); $('recBk').disabled = false;
-  if (ok) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono del búnker (6160-1991). Desde ahí se le envía al cliente.'; } };
+  if (ok) { recEnviado = true; $('recHint').textContent = '✅ Recibo mandado al teléfono de Búnker Nº2. Desde ahí se le envía al cliente.'; } };
 $('recCli').onclick = async () => {
   window.open(`https://wa.me/${telWA(recV.tel)}?text=${encodeURIComponent(textoRecibo(recV))}`, '_blank');
   recEnviado = true;
@@ -1243,8 +1247,8 @@ $('recCli').onclick = async () => {
 };
 $('recDl').onclick = () => { if (!recBlob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(recBlob); a.download = nombreArchivo(); a.click(); };
 $('recX').onclick = () => {
-  if (recNuevo && !recEnviado && !dueno) {
-    if (!confirm('⚠ No has enviado el recibo al cliente.\n\nEs obligatorio enviarlo en el momento, con el cliente presente. Si cierras sin enviarlo, se le avisa al dueño.\n\n¿Cerrar sin enviar?')) return;
+  if (recNuevo && !recGrupo && !dueno) {
+    if (!confirm('⚠ No has enviado el recibo al grupo de reportes.\n\nToca "📤 Enviar recibo al grupo de reportes" y elige el grupo en WhatsApp. Si cierras sin enviarlo, se le avisa al dueño.\n\n¿Cerrar sin enviar?')) return;
     avisarCambio('⚠ Venta sin recibo enviado', descReg('ventas', recV) + '\nCliente: ' + (recV.cliente || '—') + ' · ' + (recV.tel || 'sin número'));
   }
   $('modal').classList.remove('on');
@@ -1334,7 +1338,7 @@ function novedades(){
     '↩ <b>Devolución:</b> si el cliente devuelve la pieza, toca Devolución. Sale de las ventas y la pieza vuelve a estar disponible.',
     '🚫 <b>Pieza ya vendida:</b> la caja no deja venderla otra vez (ni a ti ni a Hilario). Si la venta anterior está mal, se corrige con Editar o Devolución.'
   ] : [
-    '📲 <b>El WhatsApp del cliente es obligatorio.</b> Sin el número real del cliente la venta no se guarda. Al guardar, el recibo se manda solo al teléfono del búnker (6160-1991) y desde ahí le llega al cliente.',
+    '📲 <b>El WhatsApp del cliente es obligatorio.</b> Sin el número real del cliente la venta no se guarda. Al guardar, el recibo se manda solo al teléfono de Búnker Nº2 y desde ahí le llega al cliente.',
     '💸 <b>Si olvidas apuntar una venta o apuntas mal una pieza</b>, se te descuenta el 10% de esa venta.',
     '🚫 <b>Ya no hay botón Borrar.</b>',
     '✏️ <b>Si te equivocaste:</b> toca <b>Editar</b> en la venta, corrige (número, precio, vendedor o pago) y escribe por qué te equivocaste.',
