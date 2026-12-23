@@ -103,6 +103,7 @@ select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10
 .adm{display:none}body.es-dueno .adm{display:block}.adm2{display:none}body.es-dueno .adm2,body.rol-caja .adm2{display:block}
 .tag.dev{background:#2e7d32;color:#fff}.tag.bor{background:#c0392b;color:#fff}.nota{font-size:.8rem;color:#e8b04a;margin-top:2px}
 #edM,#novM{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:30;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}#edM.on,#novM.on{display:flex}
+#rhM{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:18;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}#rhM.on{display:flex}#rhM .acts button{font:700 .95rem Barlow,sans-serif;color:#fff;background:#1fa855;border-radius:8px;padding:8px 14px;text-decoration:none}
 .acts .bdev{color:#4caf50}.acts .bed{font-weight:700}
 .cat-stats{background:#0e0e0e;border:1px solid #272727;border-radius:12px;padding:16px 10px 12px;margin-bottom:14px;color:#fff}
 .cat-stats h2{margin:0 0 8px;text-align:center;color:#fff;font-size:1.2rem;letter-spacing:.5px}
@@ -273,6 +274,12 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
   <button class="btn sec" id="eX">Cancelar</button>
 </div></div>
 <div id="novM"><div class="mbox" id="novBox"></div></div>
+<div id="rhM"><div class="mbox">
+  <h2>🧾 Recibos de hoy</h2>
+  <div class="ob" id="rhSub"></div>
+  <ul class="list" id="rhList"></ul>
+  <button class="btn sec" id="rhX">Ver la caja</button>
+</div></div>
 <div id="modal"><div class="mbox">
   <img id="recImg" alt="Recibo">
   <button class="btn wa" id="recBk">📲 Mandar recibo al teléfono de Búnker Nº1</button>
@@ -448,7 +455,7 @@ $('probarAviso').onclick = async () => { const b = $('probarAviso'); b.disabled 
 let subs = [];
 onAuthStateChanged(auth, u => {
   subs.forEach(f => f()); subs = [];
-  datos.ventas = []; datos.gastos = [];
+  datos.ventas = []; datos.gastos = []; rhListo = false;
   if (!u) { document.body.classList.remove('dentro','es-dueno'); setSync('Sin sesión','off'); pintar(); return; }
   yo = u.uid; dueno = yo === DUENO; rol = ROLES[yo] || null;
   document.body.classList.remove('rol-dueno','rol-caja','rol-vendedor');
@@ -460,7 +467,7 @@ onAuthStateChanged(auth, u => {
   if (dueno) subs.push(onSnapshot(collection(fs, 'propuestas'), s => { PROP = s.docs.map(d => ({...d.data(), _id: d.id})); pintarProp(); }, () => {}));
   if (dueno) subs.push(onSnapshot(collection(fs, 'vendidos'), s => { VEND = {}; s.docs.forEach(d => { const f = d.data(), n = parseInt(f.unidades || 0, 10); const nn = n - (({CR001: 1})[f.codigo] || 0); if (f.codigo && nn > 0) VEND[f.codigo] = nn; }); pintarCatStats(); }, () => {}));
   for (const t of (rol === 'vendedor' ? ['ventas'] : ['ventas','gastos'])) subs.push(onSnapshot(rol === 'vendedor' ? query(collection(fs, t), where('fecha', '>=', new Date(Date.now() - 8 * 864e5).toISOString())) : collection(fs, t), /* 22-dic: vendedores ven las ventas de la última semana (de todos) */
-    s => { datos[t] = s.docs.map(d => ({...d.data(), _id: d.id, _t: t})); if (t === 'gastos') datos[t] = datos[t].map(ABONO_A_GASTO); setSync('En vivo','on'); pintar(); if (dueno) arranqueDueno(); if (t === 'gastos') sembrarDeudas(); },
+    s => { datos[t] = s.docs.map(d => ({...d.data(), _id: d.id, _t: t})); if (t === 'gastos') datos[t] = datos[t].map(ABONO_A_GASTO); setSync('En vivo','on'); pintar(); if (t === 'ventas') rhListo = true; pintarRecHoy(); if (dueno) arranqueDueno(); if (t === 'gastos') sembrarDeudas(); },
     e => setSync(e.code === 'permission-denied' ? 'Sin permiso' : 'Sin conexión', 'off')));
 });
 
@@ -1534,6 +1541,30 @@ function abrirRepMes(){ if (rol === 'vendedor' || !(dueno || rol === 'caja')) re
   $('repPdf').onclick = () => { const t = document.title; document.title = 'Caja ' + R.mes; window.print(); document.title = t; }; }
 $('repMesB').onclick = abrirRepMes; $('repX').onclick = () => $('repM').classList.remove('on');
 if (new URLSearchParams(location.search).has('reporte')) { let n = 0; const t = setInterval(() => { if (++n > 120) return clearInterval(t); if ((dueno || rol === 'caja') && datos.ventas.length && datos.gastos.length) { clearInterval(t); setTimeout(abrirRepMes, 800); } }, 500); }
+/* ---------- 23-dic-2026: caja.html?recibos (o #recibos) abre directo "Recibos de hoy" (enlace del aviso de las 3:41 PM) ---------- */
+var rhListo = false;
+const quiereRecibos = () => new URLSearchParams(location.search).has('recibos') || /^#recibos$/i.test(location.hash);
+function abrirRecHoy(){ const t = document.querySelector('.tab[data-s="ventas"]'); if (t) t.click(); $('rhM').classList.add('on'); pintarRecHoy(); $('rhM').scrollTop = 0; }
+function pintarRecHoy(){
+  if (!$('rhM').classList.contains('on')) return;
+  const hoy = new Date(), es = x => x && new Date(x).toDateString() === hoy.toDateString();
+  const vs = datos.ventas.filter(v => !v.borrado && String(v.fecha) >= VENTAS_DESDE && es(v.fecha));
+  const G = {}; vs.forEach(v => { const k = v.grupo || v._id; (G[k] = G[k] || []).push(v); });
+  const est = L => L.some(v => v.reciboEnviado) ? 2 : L.some(v => v.reciboBunker) ? 1 : 0;
+  const R = Object.values(G).map(L => ({L, v: L[0], e: est(L), tot: r2(L.reduce((s, v) => s + (+v.total || 0), 0))}))
+    .sort((a, b) => a.e - b.e || String(a.v.fecha).localeCompare(String(b.v.fecha)));
+  const falta = R.filter(x => x.e < 2).length;
+  $('rhSub').textContent = !R.length ? '' : falta ? `Faltan ${falta} de ${R.length} recibo${R.length === 1 ? '' : 's'} por enviar al cliente. Toca "Enviar recibo" y luego "📲 Enviar recibo al cliente".` : `Los ${R.length} recibo${R.length === 1 ? '' : 's'} de hoy ya se enviaron al cliente.`;
+  const tag = e => e === 2 ? '<span class="tag dev">✓ enviado al cliente</span>' : e === 1 ? '<span class="tag">en el teléfono de Búnker Nº1</span>' : '<span class="tag bor">sin enviar</span>';
+  $('rhList').innerHTML = R.length ? R.map(({L, v, e, tot}) => {
+    const tel = telLimpio(v.tel), nom = L.map(x => x.nombre).filter(Boolean).join(' + '), cod = L.map(x => x.codigo).filter(Boolean).join(', ');
+    return `<li><span class="code">${esc(cod || '—')}</span><div><div class="nm">${esc(nom || 'Venta')}</div><div class="ob">Cliente: ${esc(v.cliente || '—')} · ${tel ? esc(tel.replace(/(\d{4})(\d{4})/, '$1-$2')) : 'sin WhatsApp'}</div><div>${tag(e)}</div><div class="who">${fechaHora(v.fecha)} · ${esc(quien(v.por))}</div></div><span class="amt">${money(tot)}</span><div class="acts"><button data-rh="${esc(v._id)}">📲 ${e === 2 ? 'Ver recibo' : 'Enviar recibo'}</button></div></li>`;
+  }).join('') : '<li class="empty">Hoy no hay ventas registradas.</li>';
+}
+$('rhList').addEventListener('click', e => { const b = e.target.closest('button[data-rh]'); if (!b) return; const r = datos.ventas.find(x => x._id === b.dataset.rh); if (r) abrirRecibo(reciboDe(r)); });
+$('rhX').onclick = () => $('rhM').classList.remove('on');
+function esperarRecibos(){ if (!quiereRecibos()) return; let n = 0; const t = setInterval(() => { if (++n > 2400) return clearInterval(t); if (rol && rhListo) { clearInterval(t); setTimeout(abrirRecHoy, 600); } }, 500); }
+esperarRecibos(); addEventListener('hashchange', esperarRecibos);
 $('repDia').onclick = () => {
   if (rol === 'vendedor') return;
   const hoy = new Date(), dia = x => new Date(x).toDateString() === hoy.toDateString(), orden = (a,b) => String(a.fecha).localeCompare(String(b.fecha));
