@@ -484,6 +484,7 @@ body.rb-sel .wa-fab{bottom:86px}
 .rb-af-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
 .rb-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;background:var(--rb-card);border:1px solid var(--rb-line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:hidden}
 .rb-sug[hidden]{display:none}
+#rbSugChip{display:inline-block;margin:0 0 10px;padding:9px 14px;border:1px solid var(--rb-line);border-radius:999px;background:var(--rb-card);color:var(--rb-cream);font:700 14px system-ui,sans-serif;cursor:pointer;max-width:100%}
 .rb-sug button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--rb-line);background:transparent;color:var(--rb-cream);font-size:14px;cursor:pointer}
 .rb-sug button:last-child{border-bottom:0}
 .rb-sug button small{color:var(--rb-mute);font-weight:700;white-space:nowrap}
@@ -543,7 +544,7 @@ body.rb-sel .wa-fab{bottom:86px}
   </div>
   <div class="buscador-top">
       <div class="buscador-main">
-        <input type="search" class="search-box" id="buscar" placeholder="Busca: faro Yaris 2016, bumper trasero RAV4, código…" autocomplete="off" enterkeyhint="search">
+        <input type="search" class="search-box" id="buscar" placeholder="Busca: faro Yaris 2016, bumper trasero RAV4, código…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <div class="rb-sug" id="rbSug" hidden></div>
       </div>
   </div>
@@ -923,7 +924,8 @@ function rbVocab(){
   [RB_GEN,RB_LADO,RB_COND,RB_MODALT,RB_POS,RB_CANON].forEach(o=>Object.keys(o).forEach(w=>add(w,50)));
   RB_STOP.forEach(w=>add(w,50));
   RB_MODELOS.split(' ').forEach(w=>add(w,20));
-  for (const p of L){ pal(`${p.marca} ${p.modelo}`).forEach(w=>add(w,3)); pal(`${p.categoria} ${p.alias||''}`).forEach(w=>add(w,1)); }
+  const u3 = new Map(), u1 = new Map(); for (const p of L){ const a = `${p.marca} ${p.modelo}`, b = `${p.categoria} ${p.alias||''}`; u3.set(a,(u3.get(a)||0)+3); u1.set(b,(u1.get(b)||0)+1); }
+  for (const M of [u3,u1]) M.forEach((n,s)=>pal(s).forEach(w=>add(w,n)));
   rbVoc = m; rbVocN = L.length; return m;
 }
 function rbDist(a,b,max){ // Damerau-Levenshtein con tope
@@ -983,9 +985,14 @@ function rbParse(q){
 function rbRango(a){ const s=String(a||''); const m=s.match(/(\d{2,4})\D+(\d{2,4})/); const fx=y=>{y=+y; return y<100 ? (y>50?1900+y:2000+y) : y;};
   if (m) return [fx(m[1]), fx(m[2])]; const u=s.match(/\d{2,4}/); if (u){ const y=fx(u[0]); return [y,y]; } return null; }
 const rbTxtC = new WeakMap();
+function rbEsAdmin(){ try { return adminMode; } catch(e){ return true; } }
+/* 23-dic: deja el buscador listo en los ratos libres, para que la primera letra no congele el teléfono */
+function rbPreparar(){ let i = 0; const luego = window.requestIdleCallback ? f=>requestIdleCallback(f,{timeout:4000}) : f=>setTimeout(f,60);
+  (function paso(){ const L = (typeof productos!=='undefined' && productos) || []; const t = performance.now(); while (i<L.length && performance.now()-t<8) rbTxt(L[i++]); if (i<L.length) luego(paso); else luego(rbVocab); })(); }
+window.addEventListener('load', ()=>setTimeout(rbPreparar,1200));
 function rbTxt(p){
-  const k = `${p.codigo}|${p.marca}|${p.modelo}|${p.categoria}|${p.alias||''}|${p.detalle||''}`;
-  const c = rbTxtC.get(p); if (c && c.k===k) return c;
+  const c = rbTxtC.get(p); if (c && !rbEsAdmin()) return c;
+  const k = `${p.codigo}|${p.marca}|${p.modelo}|${p.categoria}|${p.alias||''}|${p.detalle||''}`; if (c && c.k===k) return c;
   const txt = ' '+RB_NORM(`${p.codigo} ${p.marca} ${p.modelo} ${p.categoria} ${RB_CATNOM[p.categoria]||''} ${p.alias||''} ${p.detalle||''}`).replace(/[^a-z0-9#\/ ]+/g,' ').replace(/\s+/g,' ')+' ';
   const mm = ' '+RB_NORM(`${p.marca} ${p.modelo}`).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ')+' ';
   const o = {k, txt, compact: txt.replace(/\s+/g,''), mm, mmc: mm.replace(/\s+/g,''), cod: RB_NORM(p.codigo).replace(/^#/,'')};
@@ -1076,21 +1083,28 @@ function rbSugPintar(){
   rbSugL = [...g.values()].sort((a,b)=>b.n-a.n).slice(0,6);
   if (rbSugL.length < 2){ box.hidden = true; return; }
   box.innerHTML = rbSugL.map((x,j)=>`<button type="button" onpointerdown="event.preventDefault()" onclick="rbSugElegir(${j})"><span>${catNom(x.p.categoria)} ${rbTit(x.p.marca)} ${rbTit(x.p.modelo)}</span><small>${x.n}</small></button>`).join('');
+  if (box.hidden) rbSugVez = Date.now();
   box.hidden = false;
 }
 function rbSugElegir(j){
   const x = rbSugL[j]; const i = document.getElementById('buscar'); if (!x || !i) return;
-  const t = `${catNom(x.p.categoria)} ${rbTit(x.p.marca)} ${rbTit(x.p.modelo)}`;
-  rbSugSel = {t: t.toLowerCase(), c: x.p.categoria, m: x.m, mo: x.mo};
-  i.value = t; document.getElementById('rbSug').hidden = true; i.blur();
+  if (Date.now() - rbSugVez < 350) return; /* 23-dic: la lista acaba de salir bajo el dedo, no fue un toque a propósito */
+  rbSugSel = {t: i.value.toLowerCase(), c: x.p.categoria, m: x.m, mo: x.mo, nom: `${catNom(x.p.categoria)} ${rbTit(x.p.marca)} ${rbTit(x.p.modelo)}`};
+  document.getElementById('rbSug').hidden = true; i.blur();
   if (typeof mostrar==='function') mostrar();
+}
+let rbSugVez = 0;
+function rbSugChip(s){
+  let c = document.getElementById('rbSugChip');
+  if (!s){ if (c) c.remove(); return; }
+  if (!c){ const af = document.getElementById('rbAfinar'); if (!af) return; c = document.createElement('button'); c.type = 'button'; c.id = 'rbSugChip'; c.onclick = ()=>{ rbSugSel = null; mostrar(); }; af.parentNode.insertBefore(c, af); }
+  c.textContent = 'Solo: ' + s.nom + '  ✕';
 }
 (function(){
   const i = document.getElementById('buscar'), box = document.getElementById('rbSug'); if (!i || !box) return;
-  i.addEventListener('input', ()=>setTimeout(rbSugPintar,0));
   i.addEventListener('focus', ()=>setTimeout(rbSugPintar,0));
   i.addEventListener('blur', ()=>setTimeout(()=>{ box.hidden = true; },150));
-  i.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key==='Escape') box.hidden = true; });
+  i.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key==='Escape') box.hidden = true; if (e.key==='Enter'){ mostrar(); i.blur(); } });
 })();
 /* ---------- selección ---------- */
 let rbSelMode = false; let rbSel = [];
@@ -1479,7 +1493,8 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
   window.addEventListener("resize", ajustarBarra);
 
   function mostrar() {
-    const busqueda = document.getElementById("buscar").value.toLowerCase();
+    clearTimeout(window.__rbT);
+    const escrito = document.getElementById("buscar").value.toLowerCase(); let busqueda = escrito; /* 23-dic: el buscador nunca cambia lo que escribió el cliente */
     // Referencia de Marketplace (B1-642, B3-1113, MX-601…) -> código real de la pieza
     const mRef = busqueda.trim().match(/^(?:ref\.?\s*)?([a-z]{1,2}\d?)\s*[-_ ]\s*(\d+)$/);
     if (mRef) {
@@ -1487,7 +1502,7 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
         if (!window._rbRefs) window._rbRefs = fetch("refs.json").then(r => r.json()).then(j => { window.RB_REFS = j; mostrar(); }).catch(() => { window.RB_REFS = {}; });
       } else {
         const cRef = window.RB_REFS[(mRef[1] + "-" + mRef[2]).toUpperCase()];
-        if (cRef) { document.getElementById("buscar").value = cRef; return mostrar(); }
+        if (cRef) busqueda = String(cRef).toLowerCase();
       }
     }
     const categoria = document.getElementById("categoria").value;
@@ -1515,7 +1530,7 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
         (!p.vendido || adminMode || esCodigoBuscado(p)) &&
         (!estadoV || (estadoV === "vendidas" ? !!p.vendido : !p.vendido));
     // Sugerencia elegida: pieza + marca + modelo exactos (2026-12-19)
-    const sugF = (typeof rbSugSel !== "undefined" && rbSugSel && rbSugSel.t === busqueda) ? rbSugSel : null;
+    const sugF = (typeof rbSugSel !== "undefined" && rbSugSel && rbSugSel.t === escrito) ? rbSugSel : null;
     let resultado = productos.filter(p => (sugF ? (p.categoria === sugF.c && RB_NORM(p.marca).trim() === sugF.m && RB_NORM(p.modelo).trim() === sugF.mo) : (rbCoincide(p, busqueda) || esCodigoBuscado(p))) && otrosFiltros(p));
     const nExacto = resultado.length;
     // Buscador inteligente (2026-12-17): si no hay nada exacto, lo más parecido; y avisa qué palabra corrigió
@@ -1534,7 +1549,8 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
     if (qLimpia && rbAf.lado) resultado = resultado.filter(p => p.lado === rbAf.lado || p.lado === "LH/RH");
     if (qLimpia && rbAf.anio) resultado = resultado.filter(p => String(p.anio || "").trim() === rbAf.anio);
     rbAfinarPintar(qLimpia ? baseAf : []);
-    window.__rbUlt = { q: busqueda, res: resultado };
+    window.__rbUlt = { q: escrito, res: resultado };
+    rbSugChip(sugF);
 
     // Pantalla de selección por categoría: sin búsqueda ni categoría elegida
     // no se listan las piezas de una — se guardan agrupadas y el usuario
@@ -1545,8 +1561,8 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
 
     // Reinicia la paginación cada vez que cambia algún filtro real
     if (categoria !== marcaCatDe) { marcaCat = ""; marcaCatDe = categoria; }
-    const claveFiltro = `${busqueda}|${categoria}|${lado}|${estadoV}|${orden}|${marcaCat}`;
-    if (claveFiltro !== claveFiltroAnterior) { mostrarN = PAGINA_TAM; }
+    const claveFiltro = `${busqueda}|${categoria}|${lado}|${estadoV}|${orden}|${marcaCat}|${sugF ? sugF.nom : ""}`;
+    if (claveFiltro !== claveFiltroAnterior) { mostrarN = PAGINA_TAM; window.__rbPrim = ""; }
     claveFiltroAnterior = claveFiltro;
 
     if (orden) {
@@ -1759,7 +1775,7 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
     // --- Búsqueda activa: lista completa con secciones (sin paginar) ---
     let html = "";
     // Al buscar sin categoría: las piezas salen juntas por categoría, primero las categorías que más se venden (2026-12-07)
-    let secsBusq = null;
+    let secsBusq = null; const secs = [];
     if (!categoria && ordenElegido) {
       const visibles = resultado.slice(0, mostrarN);
       html += visibles.map(p => tarjeta(p)).join("");
@@ -1779,30 +1795,22 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
       const io = c => { const i = ORDEN_CAT.indexOf(c); return i < 0 ? 999 : i; };
       const mejor = c => rbSc.size ? Math.max(...G[c].map(p => Math.floor(rbSc.get(p) || 0))) : 0;
       secsBusq = Object.keys(G).sort((a, b) => mejor(b) - mejor(a) || (V[b] || 0) - (V[a] || 0) || io(a) - io(b));
-      secsBusq.forEach(c => {
-        const t = c === "Flare" ? "FLARES" : c === "Cubrepolvo" ? "CUBREPOLVO" : (NOMBRE_SEC[c] || String(c).toUpperCase());
-        html += cabecera(t, G[c].length);
-        html += G[c].map(p => tarjeta(p)).join("");
-      });
+      secsBusq.forEach(c => secs.push([c === "Flare" ? "FLARES" : c === "Cubrepolvo" ? "CUBREPOLVO" : (NOMBRE_SEC[c] || String(c).toUpperCase()), G[c], ""]));
     } else {
-      catsOrdenadas.forEach(c => {
-        const lista = grupos[c];
-        html += cabecera(NOMBRE_SEC[c] || String(c).toUpperCase(), lista.length);
-        html += lista.map(p => tarjeta(p)).join("");
-      });
+      catsOrdenadas.forEach(c => secs.push([NOMBRE_SEC[c] || String(c).toUpperCase(), grupos[c], ""]));
+      if (flares.length) secs.push(["FLARES", flares, "molduras de guardafango"]);
+      if (cubre.length) secs.push(["CUBREPOLVO", cubre, "guardabarros interiores"]);
     }
-    if (flares.length && categoria) {
-      html += cabecera("FLARES", flares.length, "molduras de guardafango");
-      html += flares.map(p => tarjeta(p)).join("");
-    }
-    if (cubre.length && categoria) {
-      html += cabecera("CUBREPOLVO", cubre.length, "guardabarros interiores");
-      html += cubre.map(p => tarjeta(p)).join("");
-    }
-    if (nuevas.length) {
-      html += cabecera("PIEZAS NUEVAS IMPORTADAS", nuevas.length, "con existencia en bodega");
-      html += nuevas.map(p => tarjeta(p)).join("");
-    }
+    if (nuevas.length) secs.push(["PIEZAS NUEVAS IMPORTADAS", nuevas, "con existencia en bodega"]);
+    /* 23-dic: por tandas; dibujar todos los resultados juntos trababa los teléfonos de gama baja */
+    if (window.__rbPrim) secs.sort((x, y) => (slug(y[0]) === window.__rbPrim) - (slug(x[0]) === window.__rbPrim));
+    let cupo = mostrarN;
+    secs.forEach(([t, L, extra]) => {
+      if (cupo <= 0) return;
+      const v = L.slice(0, cupo); cupo -= v.length;
+      html += cabecera(t, L.length, extra) + v.map(p => tarjeta(p)).join("");
+    });
+    if (resultado.length > mostrarN) html += `<div class="ver-mas-wrap"><button type="button" class="ver-mas-btn" onclick="verMas()">Ver más (${mostrarN} de ${resultado.length})</button></div>`;
     grid.innerHTML = html;
 
     // --- Barra de accesos rápidos ---
@@ -1817,13 +1825,18 @@ const PRODUCTOS_INICIALES = [{"id":3040,"codigo":"DF001","categoria":"Disco de f
       }
       if (nuevas.length) items.push(["Importadas", slug("PIEZAS NUEVAS IMPORTADAS"), false]);
       navCats.innerHTML = items.map(([t, id, top]) =>
-        `<button class="${top?"top":""}" onclick="${id ? `document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})` : `window.scrollTo({top:0,behavior:'smooth'})`}">${t}</button>`
+        `<button class="${top?"top":""}" onclick="${id ? `rbIrSec('${id}')` : `window.scrollTo({top:0,behavior:'smooth'})`}">${t}</button>`
       ).join("");
     }
 
     actualizarStatsFooter();
   }
 
+  /* va a una sección; si todavía no está dibujada, la pone de primera */
+  function rbIrSec(id) {
+    if (!document.getElementById(id)) { window.__rbPrim = id; mostrarN = PAGINA_TAM; mostrar(); }
+    const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function verMas() { mostrarN += PAGINA_TAM; mostrar(); }
   function rbMarcaCat(m) {
     marcaCat = m; mostrarN = PAGINA_TAM; mostrar();
@@ -2238,7 +2251,12 @@ function abrirModal(id) {
   }
 
   /* ---------- Eventos ---------- */
-  document.getElementById("buscar").addEventListener("input", mostrar);
+  /* 23-dic: espera a que termine de escribir; antes redibujaba todo con cada letra y trababa los teléfonos sencillos */
+  document.getElementById("buscar").addEventListener("input", e => {
+    clearTimeout(window.__rbT);
+    if (!e.isTrusted || !e.target.value) { mostrar(); rbSugPintar(); return; }
+    window.__rbT = setTimeout(() => { mostrar(); rbSugPintar(); }, 320);
+  });
   document.getElementById("categoria").addEventListener("change", mostrar);
   document.getElementById("lado").addEventListener("change", mostrar);
   document.getElementById("ordenar").addEventListener("change", mostrar);
@@ -2453,7 +2471,7 @@ function abrirModal(id) {
 #bkHint{background:#fff;color:#1B1E23;border:1px solid var(--bk-line);padding:8px 12px;border-radius:14px 14px 4px 14px;font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer;animation:bkpop .5s ease-out 1.2s both}
 #bkBot.bk-open #bkHint{display:none}
 #bkLaunch{position:relative;width:80px;height:80px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 40%,#3a1016,#120a0b);box-shadow:0 10px 28px rgba(200,16,46,.45);cursor:pointer;padding:6px}
-#bkLaunch img{width:100%;height:100%;object-fit:contain;transform-origin:50% 80%;animation:bkhey 3.2s ease-in-out infinite}
+#bkLaunch img{width:100%;height:100%;object-fit:contain;transform-origin:50% 80%;animation:bkhey 3.2s ease-in-out 3}
 #bkMood{position:absolute;right:-4px;top:-6px;font-size:22px;opacity:0;transform:scale(.4);transition:.25s}
 #bkBot.bk-m-happy #bkMood,#bkBot.bk-m-sad #bkMood,#bkBot.bk-m-think #bkMood,#bkBot.bk-m-party #bkMood{opacity:1;transform:scale(1)}
 #bkBot.bk-m-think #bkLaunch img,#bkBot.bk-m-think .bk-av{animation:bkthink 1s ease-in-out infinite}
