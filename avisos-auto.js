@@ -25,14 +25,15 @@ function cartel(id,texto,boton,alTocar){
   const p=document.createElement('div');p.textContent=texto;d.append(p);
   if(boton){const b=document.createElement('button');b.type='button';b.textContent=boton;b.style.cssText='display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:10px;background:#c2001f;color:#fff;font:800 18px system-ui,sans-serif';
     b.onclick=async()=>{b.disabled=true;b.textContent='Activando…';try{await alTocar();d.style.background='#4fbf7f';p.textContent='✅ Listo: este teléfono ya recibe los avisos.';b.remove();setTimeout(()=>d.remove(),6000)}catch(e){b.disabled=false;b.textContent=boton;p.textContent='⚠ '+e.message}};d.append(b)}
+  const a=document.createElement('a');a.href='avisos-app.html';a.textContent='¿Lo activas y se vuelve a perder? Usa la app ntfy';a.style.cssText='display:block;margin-top:12px;color:#111;font-size:16px';d.append(a);
   const h=document.querySelector('header');h?h.after(d):document.body.prepend(d);
 }
 const permiso=async()=>{if(await Notification.requestPermission()!=='granted')throw new Error('No diste permiso. En Chrome toca los 3 puntitos, Configuración, Notificaciones, y permite rastrobunker.github.io.')};
 async function revisar(k,rol){
   clave=k;if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
   if(Notification.permission==='granted'){for(const c of new Set(['avisos',...canales()]))await activar(c).catch(e=>console.warn('avisos',c,e))}
-  else cartel('avNo','🔔 Este teléfono no está recibiendo los avisos de venta.'+(Notification.permission==='denied'?' Las notificaciones están bloqueadas: en Chrome toca los 3 puntitos, Configuración, Notificaciones, y permite rastrobunker.github.io.':''),Notification.permission==='denied'?'':'ACTIVAR AVISOS',async()=>{await permiso();await activar('avisos')});
-  if(rol!=='vendedor'&&!canales().includes('recibos')){const r=await llama({accion:'contar',canal:'recibos'}).catch(()=>null);
+  else if(!localStorage.getItem('rb-ntfy'))cartel('avNo','🔔 Este teléfono no está recibiendo los avisos de venta.'+(Notification.permission==='denied'?' Las notificaciones están bloqueadas: en Chrome toca los 3 puntitos, Configuración, Notificaciones, y permite rastrobunker.github.io.':''),Notification.permission==='denied'?'':'ACTIVAR AVISOS',async()=>{await permiso();await activar('avisos')});
+  if(rol!=='vendedor'&&!localStorage.getItem('rb-ntfy-rec')&&!canales().includes('recibos')){const r=await llama({accion:'contar',canal:'recibos'}).catch(()=>null);
     if(r&&r.n===0)cartel('avRec','🧾 Ningún teléfono está recibiendo los recibos para los clientes. ¿Este es el teléfono de Búnker Nº1?','SÍ, ACTIVAR LOS RECIBOS AQUÍ',async()=>{await permiso();await activar('recibos')})}
 }
 window.RBAvisos={activar:(k,c)=>{clave=k;return activar(c)},revisar};
