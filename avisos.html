@@ -23,6 +23,7 @@
 <button class="g big" onclick="activar('avisos')">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p>
 <button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button></div>
 <div id="m"></div>
+<script src="avisos-auto.js?v=a4dc917c"></script>
 <script>
 const FN='https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1bWR1bGN2dm54c2RhZ255c3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTY3NDYsImV4cCI6MjExMDgzMjc0Nn0.uL6KZifTwgOy1nc7VBvgjyiyXjFqWJZIsfWUPKR-wcQ';
 const VAPID='BMxsrBZH1PoJ9UF8k9iRYwJUI8yxKempdr9I1xLpAfNHrztr4wPnkRnS8nu9wWMUlgoYl5MJvsBymtY_ECAxlC0';
@@ -39,10 +40,7 @@ async function activar(canal){
   try{
     if(!('serviceWorker' in navigator)||!('PushManager' in window)) return m(IOS?'⚠ En iPhone hace falta actualizar: Ajustes ▸ General ▸ Actualización de software.':'⚠ Este navegador no acepta avisos. Abre esta página en Google Chrome.');
     const p=await Notification.requestPermission(); if(p!=='granted') return m('⚠ No diste permiso de notificaciones. '+(IOS?'Entra en Ajustes ▸ Notificaciones ▸ Avisos Búnker y actívalas.':'Actívalo en los ajustes de Chrome para este sitio y vuelve a tocar el botón.'));
-    const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-    let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
-    const r=await llama({accion:'sub',canal,sub:sub.toJSON(),quien:navigator.userAgent.slice(0,60)});
-    if(!r.ok) throw new Error(r.error||'error');
+    await RBAvisos.activar(K,canal);
     m('✅ Listo: este teléfono ya recibe los avisos de '+(canal==='recibos'?'RECIBOS':'VENTAS')+'.'+(IOS?'':'\nToca "Mandar aviso de prueba" para comprobar.'));
   }catch(e){m('⚠ No se pudo activar: '+e.message);}
 }
