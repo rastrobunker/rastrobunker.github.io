@@ -1,6 +1,24 @@
 [
-{"id":"CPA009","tipo":"cinta","codigo":"CPA009","t":"Cerradura Kia Rio: a la cinta le falta la A","mal":"CPA009","malTxt":"La cinta dice CP009","bien":"CP009","bienTxt":"Cubrepolvo de Hilux, no lo toques","pasos":["Busca la cerradura KIA RIO 2017-23 delantera izquierda (LH).","Quítale la cinta del código y escribe CPA009.","Toma la foto con la cinta que se lea."]},
-{"id":"R142","tipo":"cinta","codigo":"R142","t":"Refuerzo trasero Versa: tiene el código de otra pieza","mal":"R142","malTxt":"La cinta dice R139","bien":"R139","bienTxt":"Refuerzo de Baleno, no lo toques","pasos":["Busca el refuerzo trasero NISSAN VERSA 2020-25.","Quítale la cinta y escribe R142 NISSAN VERSA 2020-25 ORG TRA.","Toma la foto con la cinta que se lea."]},
-{"id":"DD042","tipo":"hueco","codigo":"DD042","t":"Defensa delantera DD042: nunca llegó la foto","pasos":["Busca entre las defensas delanteras una con la cinta DD042.","Si la encuentras, tómale la foto con la cinta que se lea.","Si no existe, toca «No existe» y ese número se usa en la próxima defensa."]},
-{"id":"FOM019","tipo":"hueco","codigo":"FOM019","t":"Absorbedor (foam) FOM019: nunca llegó la foto","pasos":["Busca entre los absorbedores uno con la cinta FOM019.","Si lo encuentras, tómale la foto con la cinta que se lea.","Si no existe, toca «No existe» y ese número se usa en el próximo absorbedor."]}
+{
+"id": "DD042",
+"tipo": "hueco",
+"codigo": "DD042",
+"t": "Defensa delantera DD042: nunca llegó la foto",
+"pasos": [
+"Busca entre las defensas delanteras una con la cinta DD042.",
+"Si la encuentras, tómale la foto con la cinta que se lea.",
+"Si no existe, toca «No existe» y ese número se usa en la próxima defensa."
+]
+},
+{
+"id": "FOM019",
+"tipo": "hueco",
+"codigo": "FOM019",
+"t": "Absorbedor (foam) FOM019: nunca llegó la foto",
+"pasos": [
+"Busca entre los absorbedores uno con la cinta FOM019.",
+"Si lo encuentras, tómale la foto con la cinta que se lea.",
+"Si no existe, toca «No existe» y ese número se usa en el próximo absorbedor."
+]
+}
 ]
