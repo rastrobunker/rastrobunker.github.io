@@ -32,7 +32,13 @@ const permiso=async()=>{if(await Notification.requestPermission()!=='granted')th
 async function revisar(k,rol){
   clave=k;if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
   if(Notification.permission==='granted'){for(const c of new Set(['avisos',...canales()]))await activar(c).catch(e=>console.warn('avisos',c,e))}
-  else if(!localStorage.getItem('rb-ntfy'))cartel('avNo','🔔 Este teléfono no está recibiendo los avisos de venta.'+(Notification.permission==='denied'?' Las notificaciones están bloqueadas: en Chrome toca los 3 puntitos, Configuración, Notificaciones, y permite rastrobunker.github.io.':''),Notification.permission==='denied'?'':'ACTIVAR AVISOS',async()=>{await permiso();await activar('avisos')});
+  else if(!localStorage.getItem('rb-ntfy')){
+    /* pide el permiso solo, apenas entran; si el teléfono exige un toque (iPhone), sale con el primer toque en cualquier parte */
+    const avisa=()=>cartel('avNo','🔔 Este teléfono no está recibiendo los avisos de venta.'+(Notification.permission==='denied'?' Las notificaciones están bloqueadas: en Chrome toca los 3 puntitos, Configuración, Notificaciones, y permite rastrobunker.github.io.':''),Notification.permission==='denied'?'':'ACTIVAR AVISOS',async()=>{await permiso();await activar('avisos')});
+    const pide=async()=>{if(await Notification.requestPermission()!=='granted')return false;await activar('avisos');const c=document.getElementById('avNo');if(c)c.remove();return true};
+    if(Notification.permission==='denied')avisa();
+    else pide().catch(()=>false).then(ok=>{if(ok)return;avisa();if(Notification.permission==='default')document.addEventListener('click',e=>{if(!e.target.closest('#avNo,#avRec'))pide().catch(()=>{})},{once:true})});
+  }
   if(rol!=='vendedor'&&!localStorage.getItem('rb-ntfy-rec')&&!canales().includes('recibos')){const r=await llama({accion:'contar',canal:'recibos'}).catch(()=>null);
     if(r&&r.n===0)cartel('avRec','🧾 Ningún teléfono está recibiendo los recibos para los clientes. ¿Este es el teléfono de Búnker Nº1?','SÍ, ACTIVAR LOS RECIBOS AQUÍ',async()=>{await permiso();await activar('recibos')})}
 }
