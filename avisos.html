@@ -11,16 +11,16 @@
 <div class="c"><b>💰 Ventas</b><p>Para todo el equipo.</p>
 <button class="g" onclick="activar('avisos')">Activar ventas en este teléfono</button><button class="s" onclick="probar('avisos')">Mandar aviso de prueba</button></div>
 </div>
-<div id="ios" style="display:none">
-<div class="c paso"><i>1</i><div>Abajo a la derecha toca los <b>tres puntitos</b><div class="barra"><span>‹</span><span class="u">rastrobunker.github.io</span><span class="aro">•••</span></div><p>Si no ves los puntitos, toca el cuadrito con flecha <b>⬆</b> y sigue en el paso 3.</p></div></div>
-<div class="c paso"><i>2</i><div>Toca <b>Compartir</b> <span class="tag">⬆ Compartir</span></div></div>
-<div class="c paso"><i>3</i><div>Baja y toca <b>Agregar a Inicio</b> <span class="tag">⊞ Agregar a Inicio</span><p>Si no sale, toca antes <b>Ver más</b>.</p></div></div>
-<div class="c paso"><i>4</i><div>Toca <b>Agregar</b> (arriba a la derecha)</div></div>
-<div class="c paso"><i>5</i><div>Sal de aquí y abre el ícono nuevo <b>Avisos Búnker</b><br><img src="icon-192.png" alt="" style="width:64px;border-radius:14px;margin-top:8px"></div></div>
-</div>
+<div id="ios" style="display:none"><style>#ios .f{display:flex;align-items:center;gap:14px;font-size:23px;line-height:1.25;padding:13px 0;border-bottom:1px solid #333}#ios .f i{flex:none;width:42px;height:42px;border-radius:50%;background:#22a559;color:#fff;font:800 23px/42px system-ui;text-align:center}#ios .f span{background:#333;border-radius:9px;padding:3px 10px;font-weight:800;white-space:nowrap}#fl{position:fixed;right:16px;bottom:8px;text-align:center;color:#ff3b30;font:800 19px/1.15 system-ui;animation:fl 1s ease-in-out infinite alternate}#fl b{display:block;margin-left:60px;font-size:64px;line-height:.9}@keyframes fl{to{transform:translateY(-14px)}}</style>
+<div class="f"><i>1</i><div>Toca <span>•••</span> aquí abajo</div></div>
+<div class="f"><i>2</i><div>Toca <span>⬆ Compartir</span></div></div>
+<div class="f"><i>3</i><div>Toca <span>⊞ Agregar a Inicio</span><p style="font-size:16px;margin:6px 0 0">Si no lo ves, baja o toca «Ver más»</p></div></div>
+<div class="f"><i>4</i><div>Toca <span>Agregar</span></div></div>
+<div class="f" style="border:0"><img src="icon-192.png" alt="" style="width:42px;border-radius:10px"><div>Abre ese ícono nuevo y <b>toca la pantalla</b></div></div>
+<div id="fl">EMPIEZA AQUÍ<b>↓</b></div></div>
 <div id="uno" style="display:none"><button class="g big" id="unoB">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p><button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button><p style="text-align:center;margin-top:26px">Solo para Búnker Nº1:</p><button class="s" id="b1B">🧾 Soy Búnker Nº1, activar también los recibos</button></div>
 <div id="app" style="display:none">
-<button class="g big" onclick="activar('avisos')">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p>
+<button class="g big" id="appB" style="padding:44px 12px;font-size:28px">🔔 TOCA AQUÍ PARA ACTIVAR</button><p id="appP" style="text-align:center">y luego toca <b>Permitir</b></p>
 <button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button><button class="s big" onclick="location.href='avisos-prueba.html'">🔎 PROBAR ESTE TELÉFONO</button></div>
 <div id="m"></div>
 <script src="avisos-auto.js?v=39c7bad5"></script>
@@ -29,7 +29,7 @@ const FN='https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso',K='eyJhbG
 const VAPID='BMxsrBZH1PoJ9UF8k9iRYwJUI8yxKempdr9I1xLpAfNHrztr4wPnkRnS8nu9wWMUlgoYl5MJvsBymtY_ECAxlC0';
 const m=t=>document.getElementById('m').textContent=t;
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(IOS){ document.getElementById('normal').style.display='none'; document.getElementById(APP?'app':'ios').style.display='block'; if(!APP) document.getElementById('tit').textContent='📱 Haz estos 5 pasos'; }
+if(IOS){ document.getElementById('normal').style.display='none'; document.getElementById(APP?'app':'ios').style.display='block'; if(!APP) document.getElementById('tit').textContent='📱 Ponlo en tu iPhone'; }
 const PP=new URLSearchParams(location.search).get('p');
 if(PP&&!IOS){ document.getElementById('normal').style.display='none'; document.getElementById('uno').style.display='block';
   if(PP==='bunker1'){document.getElementById('tit').textContent='🧾 Teléfono de Búnker Nº1';document.getElementById('unoB').textContent='🔔 ACTIVAR RECIBOS';document.getElementById('b1B').style.display='none';document.getElementById('b1B').previousElementSibling.textContent='Aquí llegan los recibos para mandarlos a los clientes.'}
@@ -45,5 +45,9 @@ async function activar(canal){
     m('✅ Listo: este teléfono ya recibe los avisos de '+(canal==='recibos'?'RECIBOS':'VENTAS')+'.'+(IOS?'':'\nToca "Mandar aviso de prueba" para comprobar.'));
   }catch(e){m('⚠ No se pudo activar: '+e.message);}
 }
+/* iPhone, desde el ícono: un toque en cualquier parte activa; si ya estaba, se renueva solo */
+if(IOS&&APP){ const L=document.getElementById('m'), hecho=()=>{ if(L.textContent[0]!=='✅') return; document.getElementById('appB').style.display=document.getElementById('appP').style.display='none'; };
+  const va=async()=>{ if(va.x) return; va.x=1; m('Activando…'); await activar('avisos'); hecho(); va.x=0; };
+  if('Notification' in window&&Notification.permission==='granted') va(); else document.addEventListener('click',e=>{ if(e.target.closest('.s')||L.textContent[0]==='✅') return; va(); }); }
 async function probar(canal){ try{ const r=await llama({canal,title:'✅ Prueba de avisos',body:'Si ves esto, los avisos de '+(canal==='recibos'?'recibos':'ventas')+' funcionan.',url:'avisos.html'}); m(r.total?'Aviso enviado a '+r.ok+' de '+r.total+' teléfono(s).':'⚠ Ningún teléfono tiene activado este aviso todavía.'); }catch(e){m('⚠ '+e.message);} }
 </script></body></html>
