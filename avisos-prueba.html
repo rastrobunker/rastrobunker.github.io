@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Probar este teléfono · Rastro Búnker</title><link rel="icon" href="icon-192.png">
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:18px;background:#121213;color:#f2efea;font:19px/1.4 system-ui,sans-serif}h1{font-size:26px;margin:4px 0 12px}button{display:block;width:100%;border:0;border-radius:14px;padding:20px 12px;margin:14px 0;background:#c2001f;color:#fff;font:800 22px system-ui,sans-serif}button[disabled]{opacity:.5}button.s{background:#2a2927;border:1px solid #3a3733}.p{background:#1d1d1f;border:1px solid #3a3733;border-radius:12px;padding:12px 14px;margin:8px 0}#fin{border-radius:14px;padding:16px;margin-top:14px;background:#f0a95a;color:#111}#fin.ok{background:#4fbf7f}#fin ol{padding-left:24px;margin:8px 0}#fin li{margin:6px 0}[hidden]{display:none!important}</style></head><body>
+<h1>🔔 Probar este teléfono</h1><p>Solo suena aquí. Tarda unos 20 segundos.</p><button id="b">EMPEZAR LA PRUEBA</button><div id="l" role="status"></div>
+<div id="preg" hidden><p><b>¿Te salieron notificaciones de Rastro Búnker?</b> Baja la barra de arriba del teléfono y mira.</p><button id="si">SÍ, LAS VI</button><button id="no" class="s">NO SALIÓ NADA</button></div><div id="fin" hidden></div>
+<script src="avisos-auto.js?v=39c7bad5"></script><script>
+const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1bWR1bGN2dm54c2RhZ255c3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTY3NDYsImV4cCI6MjExMDgzMjc0Nn0.uL6KZifTwgOy1nc7VBvgjyiyXjFqWJZIsfWUPKR-wcQ',FN='https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso',$=i=>document.getElementById(i),IOS=/iphone|ipad|ipod/i.test(navigator.userAgent),APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const llama=o=>fetch(FN,{method:'POST',headers:{Authorization:'Bearer '+K,apikey:K,'Content-Type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json());
+let ep='',D=[];const l=(ok,t)=>{const d=document.createElement('div');d.className='p';d.textContent=(ok?'✅ ':'❌ ')+t;$('l').append(d);D.push((ok?'ok ':'NO ')+t)};
+const manda=x=>{if(ep)llama({accion:'recibido',endpoint:ep,diag:D.join(' | ')+' | '+x+' | '+(APP?'icono':'navegador')}).catch(()=>{})};
+function fin(ok,h){$('fin').hidden=false;$('fin').className=ok?'ok':'';$('fin').innerHTML=h;$('fin').scrollIntoView({behavior:'smooth'})}
+const BLOQ='<b>El permiso está bloqueado.</b><ol><li>En Chrome toca los <b>tres puntitos ⋮</b>.</li><li><b>Configuración ▸ Notificaciones</b>.</li><li>Busca <b>rastrobunker.github.io</b> y actívalo.</li><li>Vuelve aquí y prueba otra vez.</li></ol>';
+$('b').onclick=async()=>{const b=$('b');b.disabled=true;$('l').innerHTML='';$('fin').hidden=true;$('preg').hidden=true;D=[];
+ try{
+  if(!('Notification' in window)||!('PushManager' in window)){l(false,'Este navegador no puede recibir avisos');fin(false,IOS?'En iPhone abre primero el ícono <b>Avisos Búnker</b> de tu pantalla y desde ahí toca ABRIR LA CAJA.':'Abre este link en <b>Google Chrome</b>.');return}
+  const p=await Notification.requestPermission();l(p==='granted','Permiso de notificaciones');if(p!=='granted'){fin(false,BLOQ);return}
+  await RBAvisos.activar(K,'avisos');const reg=await navigator.serviceWorker.ready;try{await reg.update()}catch(e){}
+  const s=await reg.pushManager.getSubscription();ep=s?s.endpoint:'';l(!!ep,'Teléfono registrado');
+  await new Promise(r=>setTimeout(r,1500));
+  await reg.showNotification('🔔 Prueba 1 de 2: desde el teléfono',{body:'Esta no usa internet.',icon:'icon-192.png',tag:'prueba-local',vibrate:[200,100,200]});
+  await new Promise(r=>setTimeout(r,600));l((await reg.getNotifications({tag:'prueba-local'})).length>0,'El teléfono creó la notificación');
+  const c=new BroadcastChannel('rb-push');const llego=new Promise(r=>{c.onmessage=e=>{if(e.data.tag==='prueba-uno')r(e.data)};setTimeout(()=>r(null),20000)});
+  const r=await llama({accion:'probar_uno',endpoint:ep});l(!!r.ok,'El servidor mandó el aviso'+(r.ok?'':' ('+(r.error||'')+')'));
+  const x=r.ok?await llego:null;c.close();l(!!x&&!x.error,x?(x.error?'El aviso llegó pero dio error: '+x.error:'El aviso llegó al teléfono'):'El aviso no llegó en 20 segundos');
+  manda('sin responder');$('preg').hidden=false;$('preg').scrollIntoView({behavior:'smooth'});
+  $('si').onclick=()=>{manda('LAS VIO');$('preg').hidden=true;fin(true,x?'<b>Listo.</b> Los avisos de ventas llegan a este teléfono.':'<b>Casi.</b> El teléfono muestra avisos, pero el del servidor no llegó a tiempo. Mira que tengas internet y que Chrome no esté en ahorro de batería.')};
+  $('no').onclick=()=>{manda('NO VIO NADA');$('preg').hidden=true;fin(false,IOS?'<b>El iPhone las está callando.</b><ol><li><b>Ajustes ▸ Notificaciones ▸ Avisos Búnker</b>: activa Permitir, Sonidos y Tiras.</li><li>Apaga el modo <b>No molestar / Concentración</b>.</li></ol>':(x?'<b>El aviso llega, pero Android lo está escondiendo.</b>':'<b>Android no está mostrando los avisos.</b>')+'<ol><li>Apaga <b>No molestar</b>.</li><li><b>Ajustes ▸ Aplicaciones ▸ Chrome ▸ Notificaciones</b>: actívalas todas, también las de <b>Sitios</b>.</li><li>Haz lo mismo en las apps <b>Caja</b> y <b>Catálogo</b>, si las tienes.</li><li>En esas apps, <b>Batería ▸ Sin restricciones</b>.</li><li>Vuelve aquí y prueba otra vez.</li></ol>')};
+ }catch(e){l(false,String(e.message||e));manda('error')}finally{b.disabled=false;b.textContent='PROBAR OTRA VEZ'}};
+</script></body></html>

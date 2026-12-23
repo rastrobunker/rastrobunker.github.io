@@ -1,7 +1,8 @@
 // Rastro Bunker - service worker.
 // 1) Permite INSTALAR el sitio como app (no cachea el catalogo a proposito).
 // 2) Recibe los avisos de la caja (Web Push): recibos para el telefono del bunker y ventas para el dueño.
-const VERSION = 'rb-v4';
+const VERSION = 'rb-v5';
+const AVISO = 'https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso', ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1bWR1bGN2dm54c2RhZ255c3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTY3NDYsImV4cCI6MjExMDgzMjc0Nn0.uL6KZifTwgOy1nc7VBvgjyiyXjFqWJZIsfWUPKR-wcQ';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -37,7 +38,13 @@ self.addEventListener('push', (e) => {
     data: { url: d.url || 'caja.html' },
     actions: d.accion ? [{ action: 'abrir', title: d.accion }] : []
   };
-  e.waitUntil(self.registration.showNotification(d.title || 'Rastro Búnker', opt));
+  // confirma que el telefono lo recibio y si lo pudo mostrar (sirve para avisos-prueba.html)
+  e.waitUntil((async () => {
+    let error = '';
+    try { await self.registration.showNotification(d.title || 'Rastro Búnker', opt); } catch (x) { error = String(x); }
+    try { const c = new BroadcastChannel('rb-push'); c.postMessage({ tag: d.tag || '', error }); c.close(); } catch (x) {}
+    try { const s = await self.registration.pushManager.getSubscription(); if (s) await fetch(AVISO, { method: 'POST', headers: { Authorization: 'Bearer ' + ANON, apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'recibido', endpoint: s.endpoint }) }); } catch (x) {}
+  })());
 });
 
 self.addEventListener('notificationclick', (e) => {
