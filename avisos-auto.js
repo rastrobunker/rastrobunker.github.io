@@ -6,6 +6,7 @@ let clave='',enCurso=null;
 const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const llama=o=>fetch(FN,{method:'POST',headers:{Authorization:'Bearer '+clave,apikey:clave,'Content-Type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json());
 const canales=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}};
+try{if(!localStorage.getItem('rb-limpio-2312')){localStorage.setItem(LS,JSON.stringify(canales().filter(c=>c!=='recibos')));localStorage.setItem('rb-limpio-2312','1')}}catch(e){} /* una vez: quita los recibos de teléfonos que no son Búnker Nº1 */
 const guarda=c=>{try{localStorage.setItem(LS,JSON.stringify([...new Set([...canales(),c])]))}catch(e){}};
 async function sub(canal){
   const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
@@ -39,8 +40,7 @@ async function revisar(k,rol){
     if(Notification.permission==='denied')avisa();
     else pide().catch(()=>false).then(ok=>{if(ok)return;avisa();if(Notification.permission==='default')document.addEventListener('click',e=>{if(!e.target.closest('#avNo,#avRec'))pide().catch(()=>{})},{once:true})});
   }
-  if(rol!=='vendedor'&&!localStorage.getItem('rb-ntfy-rec')&&!canales().includes('recibos')){const r=await llama({accion:'contar',canal:'recibos'}).catch(()=>null);
-    if(r&&r.n===0)cartel('avRec','🧾 Ningún teléfono está recibiendo los recibos para los clientes. ¿Este es el teléfono de Búnker Nº1?','SÍ, ACTIVAR LOS RECIBOS AQUÍ',async()=>{await permiso();await activar('recibos')})}
+  /* los recibos son solo del teléfono de Búnker Nº1 y se activan únicamente en avisos.html?p=bunker1 */
 }
 window.RBAvisos={activar:(k,c)=>{clave=k;return activar(c)},revisar};
 })();

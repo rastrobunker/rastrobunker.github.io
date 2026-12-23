@@ -23,7 +23,7 @@
 <button class="g big" onclick="activar('avisos')">🔔 ACTIVAR AVISOS</button><p style="text-align:center">Tócalo y luego toca <b>Permitir</b></p>
 <button class="s big" onclick="location.href='caja.html'">💰 ABRIR LA CAJA</button></div>
 <div id="m"></div>
-<script src="avisos-auto.js?v=0ab55b6f"></script>
+<script src="avisos-auto.js?v=39c7bad5"></script>
 <script>
 const FN='https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1bWR1bGN2dm54c2RhZ255c3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTY3NDYsImV4cCI6MjExMDgzMjc0Nn0.uL6KZifTwgOy1nc7VBvgjyiyXjFqWJZIsfWUPKR-wcQ';
 const VAPID='BMxsrBZH1PoJ9UF8k9iRYwJUI8yxKempdr9I1xLpAfNHrztr4wPnkRnS8nu9wWMUlgoYl5MJvsBymtY_ECAxlC0';
@@ -32,8 +32,9 @@ const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 if(IOS){ document.getElementById('normal').style.display='none'; document.getElementById(APP?'app':'ios').style.display='block'; if(!APP) document.getElementById('tit').textContent='📱 Haz estos 5 pasos'; }
 const PP=new URLSearchParams(location.search).get('p');
 if(PP&&!IOS){ document.getElementById('normal').style.display='none'; document.getElementById('uno').style.display='block';
+  if(PP==='bunker1'){document.getElementById('tit').textContent='🧾 Teléfono de Búnker Nº1';document.getElementById('unoB').textContent='🔔 ACTIVAR RECIBOS';document.getElementById('b1B').style.display='none';document.getElementById('b1B').previousElementSibling.textContent='Aquí llegan los recibos para mandarlos a los clientes.'}
   document.getElementById('b1B').onclick=()=>document.getElementById('unoB').onclick(null,1);
-  document.getElementById('unoB').onclick=async(_,b1)=>{ await activar('avisos'); if((b1||PP==='bunker1')&&document.getElementById('m').textContent[0]==='✅'){ await activar('recibos'); if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS y los RECIBOS.'); } else if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS.'); }; }
+  document.getElementById('unoB').onclick=async(_,b1)=>{ await activar('avisos'); if((b1||PP==='bunker1')&&document.getElementById('m').textContent[0]==='✅'){ await activar('recibos'); if(document.getElementById('m').textContent[0]==='✅') {m('✅ Listo: este teléfono ya recibe las VENTAS y los RECIBOS. En unos segundos te debe sonar una prueba.');llama({canal:'recibos',title:'🧾 Prueba de recibos',body:'Si ves esto, este teléfono quedó listo.',url:'caja.html?recibos',tag:'alarma-recibos'}).catch(()=>{})}; } else if(document.getElementById('m').textContent[0]==='✅') m('✅ Listo: este teléfono ya recibe las VENTAS.'); }; }
 const llama=o=>fetch(FN,{method:'POST',headers:{Authorization:'Bearer '+K,apikey:K,'Content-Type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json());
 function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 async function activar(canal){
