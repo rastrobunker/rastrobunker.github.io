@@ -2422,7 +2422,7 @@ function abrirModal(id) {
   // Sesión de la caja (mismo sitio): si el teléfono tiene sesión abierta en caja.html, se muestran los precios
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  const EQUIPO = { 'lS0APooZXTRLyHh46jsRi6jE6oR2': 'dueño', 'KI4dcACG6aM4l7kNr419cCIeR753': 'caja', 'nlXlyeniX3Z87ajgXVs4sSLlI1q2': 'vendedor' };
+  const EQUIPO = { 'lS0APooZXTRLyHh46jsRi6jE6oR2': 'dueño', 'KI4dcACG6aM4l7kNr419cCIeR753': 'caja', 'nlXlyeniX3Z87ajgXVs4sSLlI1q2': 'vendedor', 'svF01GJDXVfWyppXY14VZ4xqH1B2': 'Salomón' };
   try {
     const app = initializeApp({ apiKey: "AIzaSyDmVL8mLvzjWr69Ab-s8Lf0A-H_JtWaTXk", authDomain: "rastrobunker-caja.firebaseapp.com", projectId: "rastrobunker-caja", appId: "1:415388883458:web:4b2a9afbc8ecf031f5251b" });
     onAuthStateChanged(getAuth(app), u => { if (u && EQUIPO[u.uid] && window.mostrarPrecios) window.mostrarPrecios(EQUIPO[u.uid]); });
