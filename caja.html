@@ -95,6 +95,11 @@ select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10
 .who{font-size:.75rem;color:var(--mute)}
 .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:99px;background:var(--chip);color:var(--mute);margin-left:6px;font-weight:500}
 .pr{border-top:1px solid #8884;padding:10px 0}.pr b{display:block}.pr .pf{display:flex;gap:8px;align-items:center;margin-top:6px}.pr input{width:90px}.pr .pb{margin:0;padding:8px 12px;width:auto;font-size:1rem}.pr .pb.no{background:#666}
+#repM{display:none;position:fixed;inset:0;z-index:99;background:#fff;color:#1c1c1e;overflow:auto;padding:0 14px 40px;font:14px/1.35 system-ui,sans-serif}#repM.on{display:block}
+#repBar{position:sticky;top:0;background:#fff;display:flex;gap:8px;padding:10px 0;z-index:2}#repBar .btn{margin:0;font-size:15px;padding:12px 6px}
+#repH{max-width:820px;margin:auto}#repH h1{font-size:23px;margin:8px 0 2px}#repH h2{font-size:18px;margin:22px 0 6px;padding-bottom:4px;border-bottom:3px solid #c2001f}#repH h3{font-size:15px;margin:14px 0 2px}
+#repH table{width:100%;border-collapse:collapse}#repH td{padding:6px 4px;border-bottom:1px solid #ddd;vertical-align:top;text-align:left}#repH td:last-child{text-align:right;white-space:nowrap;font-weight:700}#repH td:first-child{white-space:nowrap;color:#666;width:44px}#repH small{color:#666;display:block}#repH .tt td{border-top:2px solid #1c1c1e;border-bottom:0;font-weight:800;font-size:16px;color:#1c1c1e;width:auto}
+@media print{body>*:not(#repM){display:none!important}#repM{position:static;overflow:visible;padding:0}#repBar{display:none}#repH tr{break-inside:avoid}}
 .adm{display:none}body.es-dueno .adm{display:block}.adm2{display:none}body.es-dueno .adm2,body.rol-caja .adm2{display:block}
 .tag.dev{background:#2e7d32;color:#fff}.tag.bor{background:#c0392b;color:#fff}.nota{font-size:.8rem;color:#e8b04a;margin-top:2px}
 #edM,#novM{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:30;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}#edM.on,#novM.on{display:flex}
@@ -227,7 +232,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
     <div class="card"><h2 id="gTit">Gastos y abonos del mes</h2><div class="mes"><button id="gPrev" aria-label="Mes anterior">‹</button><div class="lbl" id="gMesLbl"></div><button id="gNext" aria-label="Mes siguiente">›</button></div><ul class="list" id="gList"></ul></div>
     <div class="card"><h2>Comisiones (se pagan el sábado)</h2>
       <div class="mes"><button id="cPrev" aria-label="Semana anterior">‹</button><div class="lbl" id="cLbl"></div><button id="cNext" aria-label="Semana siguiente">›</button></div>
-      <div class="ob">Revendedores 10% · vendedor de planta 2% del total cobrado. Búnker Nº1 y Nº3: al pagar eliges 10% o 15%.</div>
+      <div class="ob">Revendedores 10% · vendedor de planta 2% del total cobrado. Búnker Nº2 y Nº3: al pagar eliges 10% o 15%.</div>
       <div id="cList"></div>
       <button class="btn wa" id="cWa">Enviar comisiones por WhatsApp</button>
     </div>
@@ -242,7 +247,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 
   <section id="s-resumen">
     <div class="cat-stats adm"><h2>🔒 CATÁLOGO</h2><div class="cs-grid" id="catStats"><div class="cs-nota">Cargando…</div></div><div class="cs-nota">Solo visible para el dueño · se actualiza con cada venta</div></div>
-    <div class="card"><h2>Resumen del mes</h2><div id="resumen"></div></div>
+    <div class="card"><h2>Resumen del mes</h2><div id="resumen"></div><button class="btn no-vend" id="repMesB" style="margin-top:12px">📄 Reporte detallado del mes</button></div>
     <div class="card"><h2>Piezas vendidas este mes</h2><div class="ob" id="codsMes"></div></div>
     <div class="card"><h2>Vendido por vendedor (total)</h2><div class="ob">Desde que arrancó la caja (17-sep-2026). Ordenado de quien más vende a quien menos.</div><div id="porVend"></div><a class="btn sec" id="porVendWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;text-decoration:none">Enviar lista por WhatsApp</a></div>
     <div class="card adm"><h2>Respaldos</h2>
@@ -252,6 +257,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
     </div>
   </section>
 </main>
+<div id="repM"><div id="repBar"><button class="btn" id="repPdf">⬇ Guardar en PDF</button><button class="btn wa" id="repWa">Enviar resumen</button><button class="btn sec" id="repX">Cerrar</button></div><div id="repH"></div></div>
 <datalist id="cods"></datalist>
 <div id="edM"><div class="mbox">
   <h2 id="eTit">Editar venta</h2>
@@ -674,7 +680,7 @@ const CATS = {
   prestamo:  {n: 'Préstamo a Hilario', i: '🤝'},
   hilario:   {n: 'Pago Hilario', i: '🧑'},
   bunker1:   {n: 'Pago Búnker Nº1', i: '1️⃣', fijo: 100},
-  bunker2:   {n: 'Pago Búnker Nº1', i: '2️⃣', fijo: 20},
+  bunker2:   {n: 'Pago Búnker Nº2', i: '2️⃣', fijo: 20},
   bunker3:   {n: 'Pago Búnker Nº3', i: '3️⃣', fijo: 20},
   claude:    {n: 'Pago Claude', i: '🤖', fijo: 20},
   marketing: {n: 'Marketing', i: '📣', fijo: 100},
@@ -718,7 +724,7 @@ function perLbl(cat, p){
   return p;
 }
 const yaPagoCom = p => r2(datos.gastos.filter(g => !g.borrado && ((esGasto(g) && g.cat === 'comisiones') || g.tipo === 'compagada') && g.periodo === p).reduce((s, g) => s + (+g.monto || 0), 0));
-const esB23 = n => /b[uú]nker/i.test(n) && !/1/.test(n); // Búnker Nº1 y Nº3: se elige 10% o 15% al pagar
+const esB23 = n => /b[uú]nker/i.test(n) && !/1/.test(n); // Búnker Nº2 y Nº3: se elige 10% o 15% al pagar
 const elegirPct = (n, vendido, cuando = 'esta semana') => new Promise(res => { const m = document.createElement('div'); m.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
   m.innerHTML = `<div class="card" style="max-width:420px;width:100%"><h2>Comisión de ${esc(n)}</h2><div class="ob">Vendió ${money(vendido)} ${cuando}. ¿Cuánto se le paga?</div><button class="btn" data-p="10">10% · ${money(r2(vendido * .10))}</button><button class="btn" data-p="15" style="margin-top:8px">15% · ${money(r2(vendido * .15))}</button><button class="link" data-p="" style="margin-top:8px">Cancelar</button></div>`;
   m.onclick = e => { const b = e.target.closest('[data-p]'); if (!b && e.target !== m) return; m.remove(); res(b && b.dataset.p ? +b.dataset.p : null); }; document.body.appendChild(m); });
@@ -802,7 +808,7 @@ const perCom = (sab, n) => 'COM-' + ymd(sab) + '-' + n;
    Leo, Engel, Noemi, Máxuel e Hilario siguen cobrando cada sábado. ---------- */
 const Q_DESDE = '2026-11-21'; // primer sábado que ya va a quincena
 const fijoQ = n => { if (n === PLANTA || /b[uú]nker\s*(#|n[º°o]?\.?)?\s*(1|uno)\b/i.test(n)) return {cat: 'bunker1', sem: 100, nom: 'Búnker Nº1 (vendedor de planta)'};
-  if (/b[uú]nker\s*(#|n[º°o]?\.?)?\s*(2|dos)\b/i.test(n)) return {cat: 'bunker2', sem: 20, nom: 'Búnker Nº1'};
+  if (/b[uú]nker\s*(#|n[º°o]?\.?)?\s*(2|dos)\b/i.test(n)) return {cat: 'bunker2', sem: 20, nom: 'Búnker Nº2'};
   if (/b[uú]nker\s*(#|n[º°o]?\.?)?\s*(3|tres)\b/i.test(n)) return {cat: 'bunker3', sem: 20, nom: 'Búnker Nº3'}; return null; };
 const vaQuin = (n, sab) => !!fijoQ(n) && ymd(sab) >= Q_DESDE;
 // quincena a la que pertenece una semana (por su sábado): 1 al 15 o 16 al fin de mes
@@ -868,7 +874,7 @@ $('cPrev').onclick = () => { semOff--; pintarComisiones(); };
 $('cNext').onclick = () => { if (semOff < 0) { semOff++; pintarComisiones(); } };
 $('cList').onclick = async e => {
   if (e.target.id === 'cQimg') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), R = []; let tot = 0;
-    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº1'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
+    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
       const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0, d = p ? p.deuda : 0;
       if (cat === 'bunker1') { const c = p ? p.com : 0, T = r2(c + f.total); tot += T; R.push({nom, v, nP, f, d, l: [`Comisión 2%: ${money(c)}`], tot: money(T)}); }
       else { const c10 = r2(Math.max(0, v * 0.10 - d)), c15 = r2(Math.max(0, v * 0.15 - d)); tot += c10 + f.total; R.push({nom, v, nP, f, d, l: [`Comisión 10%: ${money(c10)}  ·  15%: ${money(c15)}`], tot: `${money(r2(c10 + f.total))} (10%) o ${money(r2(c15 + f.total))} (15%)`}); } });
@@ -887,7 +893,7 @@ $('cList').onclick = async e => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png');
     return; }
   if (e.target.id === 'cQwa') { const {Q, acc} = acumQ(semOff), fj = fijosQ(Q), L = [`*Pago quincena ${Q.lbl}* (Búnker Nº1, Nº2 y Nº3)`, '']; let tot = 0;
-    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº1'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
+    [['bunker1','Búnker Nº1 (vendedor de planta)'],['bunker2','Búnker Nº2'],['bunker3','Búnker Nº3']].forEach(([cat, nom]) => {
       const p = Object.values(acc).find(x => fijoQ(x.n).cat === cat), f = fj.find(x => x.cat === cat) || {total: 0, sem: 0}, v = p ? p.vendido : 0, nP = p ? p.ventas.length : 0;
       L.push(`*${nom}*`, `Vendió ${money(v)} (${nP} pieza${nP === 1 ? '' : 's'})`);
       if (cat === 'bunker1') { const c = p ? p.com : 0; L.push(`Comisión 2%: ${money(c)}`, `Fijo ${f.sem} semana${f.sem === 1 ? '' : 's'}: ${money(f.total)}`, `*Total: ${money(r2(c + f.total))}*`); tot += c + f.total; }
@@ -1502,6 +1508,32 @@ document.body.addEventListener('click', async e => {
     }
   } catch(x) { alert('No tienes permiso para cambiar ese registro.'); }
 });
+/* 22-dic: reporte detallado del mes (solo dueño y Leo): entradas y gastos uno por uno. caja.html?reporte=1 lo abre solo */
+function repMesHTML(k){
+  const asc = (a,b) => String(a.fecha).localeCompare(String(b.fecha)), sum = (l,f) => Math.round(l.reduce((s,x) => s + (+f(x)||0), 0) * 100) / 100, d = x => new Date(x).toLocaleDateString('es-PA',{day:'2-digit', month:'2-digit'});
+  const vs = datos.ventas.filter(v => v.mes === k && !v.borrado && String(v.fecha) >= VENTAS_DESDE).sort(asc), gs = datos.gastos.filter(g => g.mes === k && !g.borrado && esGasto(g)).sort(asc), ab = datos.gastos.filter(g => g.mes === k && !g.borrado && g.tipo === 'abono').sort(asc);
+  const tv = sum(vs, ventaB), tg = sum(gs, g => g.monto), ta = sum(ab, g => g.monto), cr = Math.round(credEN(vs)*100)/100, gan = Math.round((tv - cr - tg - ta)*100)/100;
+  const grupo = (l, key, f) => { const o = {}; l.forEach(x => { const n = key(x) || 'Sin indicar', y = o[n] ||= {n, c: 0, m: 0, com: 0}; y.c++; y.m += +f(x)||0; y.com += +x.comision||0; }); return Object.values(o).sort((a,b) => b.m - a.m); };
+  const fila = (a,b,c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`, tot = (t,m) => `<tr class="tt"><td colspan="2">${t}</td><td>${money(m)}</td></tr>`;
+  const mes = MESES_L[+k.slice(5,7)-1] + ' ' + k.slice(0,4), pagos = grupo(vs, v => v.pago, ventaB), vend = grupo(vs, v => v.vendedor, ventaB);
+  const cats = {}; gs.forEach(g => (cats[CATS[g.cat] ? g.cat : 'otros'] ||= []).push(g));
+  const lc = Object.entries(cats).map(([c,l]) => ({c, l, m: sum(l, g => g.monto)})).sort((a,b) => b.m - a.m);
+  const html = `<h1>Caja · ${mes}</h1><small>Rastro Búnker · sacado el ${new Date().toLocaleString('es-PA',{dateStyle:'medium', timeStyle:'short'})}</small>
+  <h2>Resumen</h2><table>${fila('＋', `Entradas (${vs.length} ventas)`, money(tv))}${cr ? fila('−', 'Crédito tapas Toyota', money(cr)) : ''}${fila('−', `Gastos (${gs.length})`, money(tg))}${ta ? fila('−', `Abonos a deudas (${ab.length})`, money(ta)) : ''}${tot(gan < 0 ? 'Faltante del mes' : 'Ganancia del mes', gan)}</table>
+  <h2>Entradas por forma de pago</h2><table>${pagos.map(p => fila(p.c, esc(p.n), money(p.m))).join('')}</table>
+  <h2>Entradas por vendedor</h2><table>${vend.map(p => fila(p.c, esc(p.n) + (p.com ? `<small>Comisión: ${money(p.com)}</small>` : ''), money(p.m))).join('')}</table>
+  <h2>Entradas, una por una</h2><table>${vs.map(v => fila(d(v.fecha), `<b>${esc(v.codigo || '—')}</b> ${esc(v.nombre)}<small>${esc([v.vendedor, v.pago, v.cantidad > 1 ? v.cantidad + ' unidades' : '', v.obs].filter(Boolean).join(' · '))}</small>`, money(ventaB(v)))).join('')}${tot('Total de entradas', tv)}</table>
+  <h2>Gastos por tipo</h2><table>${lc.map(x => fila(CATS[x.c].i, `${CATS[x.c].n} (${x.l.length})`, money(x.m))).join('')}</table>
+  <h2>Gastos, uno por uno</h2>${lc.map(x => `<h3>${CATS[x.c].i} ${CATS[x.c].n}</h3><table>${x.l.map(g => fila(d(g.fecha), `${esc(g.concepto)}${g.detalle ? `<small>${esc(g.detalle)}</small>` : ''}`, money(g.monto))).join('')}</table>`).join('')}<table>${tot('Total de gastos', tg)}</table>
+  ${ab.length ? `<h2>Abonos a deudas</h2><table>${ab.map(g => fila(d(g.fecha), `${esc(g.concepto)}${g.detalle ? `<small>${esc(g.detalle)}</small>` : ''}`, money(g.monto))).join('')}${tot('Total de abonos', ta)}</table>` : ''}`;
+  const txt = `*Caja · ${mes}*\n\nEntradas (${vs.length}): ${money(tv)}\n${cr ? `Crédito tapas: ${money(cr)}\n` : ''}Gastos (${gs.length}): ${money(tg)}\n${ta ? `Abonos a deudas: ${money(ta)}\n` : ''}*${gan < 0 ? 'Faltante' : 'Ganancia'}: ${money(gan)}*\n\n*Por forma de pago*\n${pagos.map(p => `• ${p.n}: ${money(p.m)}`).join('\n')}\n\n*Por vendedor*\n${vend.map(p => `• ${p.n}: ${money(p.m)} (${p.c})`).join('\n')}\n\n*Gastos*\n${lc.map(x => `• ${CATS[x.c].n}: ${money(x.m)}`).join('\n')}`;
+  return {html, txt, mes};
+}
+function abrirRepMes(){ if (rol === 'vendedor' || !(dueno || rol === 'caja')) return; const R = repMesHTML(mesKey(cur)); $('repH').innerHTML = R.html; $('repM').classList.add('on'); $('repM').scrollTop = 0;
+  $('repWa').onclick = () => { location.href = 'https://wa.me/?text=' + encodeURIComponent(R.txt); };
+  $('repPdf').onclick = () => { const t = document.title; document.title = 'Caja ' + R.mes; window.print(); document.title = t; }; }
+$('repMesB').onclick = abrirRepMes; $('repX').onclick = () => $('repM').classList.remove('on');
+if (new URLSearchParams(location.search).has('reporte')) { let n = 0; const t = setInterval(() => { if (++n > 120) return clearInterval(t); if ((dueno || rol === 'caja') && datos.ventas.length && datos.gastos.length) { clearInterval(t); setTimeout(abrirRepMes, 800); } }, 500); }
 $('repDia').onclick = () => {
   if (rol === 'vendedor') return;
   const hoy = new Date(), dia = x => new Date(x).toDateString() === hoy.toDateString(), orden = (a,b) => String(a.fecha).localeCompare(String(b.fecha));
