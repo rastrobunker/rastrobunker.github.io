@@ -355,7 +355,7 @@ print(f'páginas: {len(pm)} marcas · {len(pmod)} modelos · {len(pc)} tipos de 
 # 4) sitemap, robots, versiones
 open('sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + f'<url><loc>{SITE}</loc></url>\n<url><loc>{SITE}inicio.html</loc></url>\n' + ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
-open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /caja.html\nDisallow: /subir.html\nDisallow: /vidrios.html\nSitemap: {SITE}sitemap.xml\n')
+open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /caja.html\nDisallow: /subir.html\nDisallow: /caja-codigos.html\nDisallow: /vidrios.html\nSitemap: {SITE}sitemap.xml\n')
 v = lambda fn: hashlib.md5(open(fn, 'rb').read()).hexdigest()[:8]
 tags = (f'<script async src="fotos-idx.js?v={v("fotos-idx.js")}" onerror="rbReintentar(this)"></script>\n'
         f'<script async src="fotos-extra.js?v={v("fotos-extra.js")}" onerror="rbReintentar(this)"></script>\n')
@@ -404,3 +404,8 @@ def _caja_cat():
     open('caja.html', 'w', encoding='utf8').write(h)
     print('caja.html: copia del catálogo con', len(cat), 'piezas')
 _caja_cat()
+
+# codigos.json: números siguientes, huecos y tareas para la pantalla Códigos de la caja
+sys.path.insert(0, 'tools')
+from generar_codigos import generar as _gen_codigos
+_gen_codigos(prod)

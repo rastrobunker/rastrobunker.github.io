@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121213"><title>Códigos · Rastro Búnker</title><link rel="icon" href="caja-192.png">
+<style>
+:root{--bg:#121213;--card:#1d1d1f;--chip:#2a2927;--line:#3a3733;--ink:#f2efea;--mute:#b0aaa2;--red:#c2001f;--ok:#4fbf7f;--warn:#f0a95a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:3px solid var(--red)}
+header a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:16px}h1{margin:0;font-size:23px;flex:1}
+main{max-width:720px;margin:0 auto;padding:14px 14px 60px}.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:21px;margin:22px 0 10px}.card h2{margin:2px 0 8px;font-size:23px;line-height:1.2}.m{color:var(--mute);font-size:16px}
+button{font:inherit;cursor:pointer;color:inherit}.b{display:block;width:100%;border:0;border-radius:14px;padding:17px 12px;font-size:20px;font-weight:800;background:var(--red);color:#fff;margin-top:12px}.b.s{background:var(--chip);border:1px solid var(--line)}.b[disabled]{opacity:.5}
+.l{background:none;border:0;text-decoration:underline;color:var(--mute);padding:10px 0;font-size:16px}
+input{width:100%;font:inherit;font-size:20px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}input::placeholder{color:var(--mute)}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}@media(min-width:620px){.gr{grid-template-columns:1fr 1fr 1fr}}
+.se{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}.se img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--chip)}
+.se div{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column}.se b{font-size:17px;line-height:1.2;flex:1}.se strong{font-size:27px;color:var(--ok);margin-top:6px}.se small{color:var(--mute);font-size:14px}.se small.h{color:var(--warn);font-weight:700}
+.fo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.fo figure{margin:0;border:4px solid var(--ok);border-radius:12px;overflow:hidden}.fo figure.x{border-color:#e0364f}.fo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.fo figcaption{padding:8px;font-size:15px}
+ol{padding-left:26px;margin:10px 0}li{margin:8px 0}
+.gran{font-size:46px;font-weight:900;letter-spacing:1px;text-align:center;color:#111;background:#ffe94a;border-radius:10px;padding:10px;margin:10px 0}
+.fi{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fi:first-child{border:0}.fi b{font-size:22px}.fi span{flex:1;min-width:0}.fi small{display:block;color:var(--mute);font-size:15px}.fi small.v{color:var(--warn)}.fi button{border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:10px 12px;font-size:15px}.fi img{width:76px;height:57px;object-fit:cover;border-radius:8px}
+.ct{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0}.ct button{width:62px;height:62px;border-radius:50%;border:1px solid var(--line);background:var(--chip);font-size:32px}.ct b{font-size:44px;min-width:60px;text-align:center}
+#hoja{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;overflow:auto;display:flex;align-items:flex-end;justify-content:center}#hoja>div{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0));max-height:94vh;overflow:auto}
+#er{background:var(--warn);color:#111;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}
+</style></head><body>
+<header><a href="caja.html">‹ Caja</a><h1>Códigos</h1><a href="subir.html">📷 Subir fotos</a></header>
+<main><div id="er" class="hide" role="alert"></div>
+<div id="car" class="m">Cargando…</div>
+<section id="log" class="card hide"><h2>Entrar</h2><p class="m">El mismo correo y contraseña de la caja.</p><input id="ma" type="email" placeholder="Correo" autocomplete="username" autocapitalize="none"><input id="pa" type="password" placeholder="Contraseña" autocomplete="current-password" style="margin-top:10px"><button class="b" id="en">Entrar</button></section>
+<div id="app" class="hide"><section id="ta"></section><section id="bu"><input id="q" type="search" placeholder="¿Qué pieza es? Ej. halógena" aria-label="Buscar pieza o código" autocomplete="off"><div id="cu"></div><div id="ap"></div><div id="gr" class="gr"></div></section><section id="he"></section></div></main>
+<div id="hoja" class="hide" role="dialog" aria-modal="true"><div id="ho"></div></div><input id="fo" type="file" accept="image/*" class="hide">
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const auth=getAuth(initializeApp({apiKey:"AIzaSyDmVL8mLvzjWr69Ab-s8Lf0A-H_JtWaTXk",authDomain:"rastrobunker-caja.firebaseapp.com",projectId:"rastrobunker-caja",storageBucket:"rastrobunker-caja.firebasestorage.app",messagingSenderId:"415388883458",appId:"1:415388883458:web:4b2a9afbc8ecf031f5251b"}));
+const DUENO='lS0APooZXTRLyHh46jsRi6jE6oR2',QUIEN={[DUENO]:'Dueño',KI4dcACG6aM4l7kNr419cCIeR753:'Leo',svF01GJDXVfWyppXY14VZ4xqH1B2:'Salomón',nlXlyeniX3Z87ajgXVs4sSLlI1q2:'Vendedor'};
+const FN='https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1bWR1bGN2dm54c2RhZ255c3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTY3NDYsImV4cCI6MjExMDgzMjc0Nn0.uL6KZifTwgOy1nc7VBvgjyiyXjFqWJZIsfWUPKR-wcQ';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nor=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let yo=null,D=null,E={apartados:[],tareas:[]},L=null,salto=0,ocupado=false;
+const dueno=()=>yo&&yo.uid===DUENO;
+function error(t){$('er').textContent=t||'';$('er').classList.toggle('hide',!t);if(t)scrollTo(0,0)}
+async function fn(accion,o={}){let r;try{r=await fetch(FN+'codigos',{method:'POST',headers:{Authorization:'Bearer '+await yo.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify({accion,...o})})}catch(e){throw new Error('Sin internet. Revisa la señal y prueba otra vez.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error '+r.status);return j}
+async function cargar(){try{const [d,e]=await Promise.all([fetch('codigos.json?x='+Date.now()).then(r=>r.json()),fn('estado')]);D=d;E=e;error('');$('car').classList.add('hide');$('app').classList.remove('hide');pinta()}catch(x){$('car').classList.add('hide');error(x.message)}}
+const est=id=>E.tareas.find(t=>t.id===id),faltan=()=>D.tareas.filter(t=>!est(t.id));
+const cod=(s,n)=>s.pre+String(n).padStart(s.ancho,'0');
+function proximo(s){const no=new Set(E.apartados.map(a=>a.codigo));D.tareas.forEach(t=>{if(t.tipo==='hueco'&&(est(t.id)||{}).estado!=='no_esta')no.add(t.codigo)});
+ for(const n of s.huecos)if(!no.has(cod(s,n)))return[cod(s,n),true];let n=s.max+1;while(no.has(cod(s,n)))n++;return[cod(s,n),false]}
+function pinta(){const F=faltan(),cerrado=F.length&&!dueno();
+ let h='';
+ if(F.length){const t=F[salto%F.length];h=`<div class="card"><div class="m">PRIMERO LAS TAREAS · faltan ${F.length} de ${D.tareas.length}</div><h2>${esc(t.t)}</h2>`+
+  (t.mal?`<div class="fo"><figure class="x"><img src="f/${t.malId}.webp" alt=""><figcaption><b>✗ Cámbiale la cinta</b><br>${esc(t.malTxt)}</figcaption></figure><figure><img src="f/${t.bienId}.webp" alt=""><figcaption><b>✓ Esta está bien</b><br>${esc(t.bienTxt)}</figcaption></figure></div>`:'')+
+  `<div class="gran">${esc(t.codigo)}</div><ol>${t.pasos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><button class="b" data-foto="${esc(t.id)}">📷 Ya está: poner la foto</button>`+
+  (t.tipo==='hueco'?`<button class="b s" data-no="${esc(t.id)}">No existe esa pieza</button>`:'')+(F.length>1?`<button class="l" id="ot">Ver otra tarea</button>`:'')+`</div>`+(cerrado?'<p class="m">🔒 Cuando termines las tareas se abre la lista de números.</p>':'')}
+ $('ta').innerHTML=h;$('bu').classList.toggle('hide',!!cerrado);if(!cerrado)lista();
+ const A=E.apartados;$('ap').innerHTML=A.length?`<h2>Apartados, falta subir la foto (${A.length})</h2><div class="card">${A.map(a=>{const d=Math.floor((Date.now()-new Date(a.creado))/864e5);return`<div class="fi"><span><b>${esc(a.codigo)}</b><small>${esc([a.nota,QUIEN[a.uid]].filter(Boolean).join(' · '))}</small>${d>=2?`<small class="v">⚠ Hace ${d} días</small>`:''}</span>${dueno()||a.uid===yo.uid?`<button data-so="${esc(a.codigo)}">No lo usé</button>`:''}</div>`}).join('')}</div>`:'';
+ const H=D.tareas.filter(t=>est(t.id));$('he').innerHTML=H.length?`<h2>Tareas terminadas (${H.length})</h2><div class="card">${H.map(t=>{const e=est(t.id);return`<div class="fi">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener"><img src="${esc(e.url)}" alt="Foto de ${esc(t.codigo)}"></a>`:''}<span><b>${esc(t.codigo)}</b><small>${e.estado==='hecha'?'✓ Foto enviada':'No existe: el número queda libre'} · ${esc(QUIEN[e.uid]||'')}</small></span><button data-re="${esc(t.id)}">Repetir</button></div>`}).join('')}</div>`:''}
+const raiz=p=>p.length>4?p.replace(/s$/,'').replace(/([rdln])e$/,'$1'):p;
+async function lista(){const q=nor($('q').value.trim()),K=Object.entries(D.series),pal=q.split(/\s+/).filter(Boolean);
+ const c=q.replace(/[\s-]/g,'');let cu='';$('ap').classList.toggle('hide',!!q);const peso=s=>{const t=nor(s.nombre).split(/[\s(]+/);return pal.every((p,i)=>(t[i]||'').startsWith(raiz(p)))?t.length:99};
+ if(/^[a-z]*\d{3,}$/.test(c)){if(!L)L=await fetch('codigos-lista.json?x='+Date.now()).then(r=>r.json()).catch(()=>null);const k=L&&Object.keys(L).find(x=>nor(x).replace(/-/g,'')===c),a=E.apartados.find(x=>nor(x.codigo)===c);
+  cu=k?`<div class="card" style="margin-top:12px"><div class="fi"><img src="f/${L[k][1]}.webp" alt=""><span><b>${esc(k)}</b><small class="v">Ese código ya está usado${L[k][2]?' (vendida)':''}</small><small>${esc(L[k][0])}</small></span></div></div>`:a?`<p class="m">${esc(a.codigo)} está apartado${a.nota?' para '+esc(a.nota):''}.</p>`:L?`<p class="m">Ese código no está usado. Aparta el número desde su serie para que no se repita.</p>`:'<p class="m">No se pudo buscar. Prueba otra vez.</p>'}
+ if(nor($('q').value.trim())!==q)return;$('cu').innerHTML=cu;
+ const R=K.filter(([k,s])=>{const t=' '+nor(s.nombre+' '+s.alias+' '+k).replace(/[()]/g,'');return pal.every(p=>t.includes(' '+raiz(p)))||k.toLowerCase()===c.replace(/\d+$/,'')&&c}).sort((a,b)=>(b[0].toLowerCase()===c)-(a[0].toLowerCase()===c)||(q?peso(a[1])-peso(b[1]):0)||b[1].n-a[1].n);
+ $('gr').innerHTML=R.map(([k,s])=>{const[p,h]=proximo(s);return`<button class="se" data-se="${k}"><img loading="lazy" src="f/${s.id}.webp" alt=""><div><b>${esc(s.nombre)}</b><small>Último: ${cod(s,s.max)}</small><strong>${p}</strong>${h?'<small class="h">Llena un vacío</small>':'<small>Sigue este</small>'}</div></button>`}).join('')||(cu?'':'<p class="m">No encontré esa pieza. Prueba con otro nombre.</p>')}
+function hoja(h){$('ho').innerHTML=h;$('hoja').classList.toggle('hide',!h);document.body.style.overflow=h?'hidden':''}
+function abre(k){const s=D.series[k];let n=1;hoja(`<h2>${esc(s.nombre)}</h2><p class="m">¿Cuántas piezas vas a marcar?</p><div class="ct"><button id="me" aria-label="Menos">−</button><b id="nu">1</b><button id="ma2" aria-label="Más">+</button></div><input id="no" maxlength="80" placeholder="Qué es (opcional). Ej. RAV4 2019 LH"><button class="b" id="oka">Apartar número</button><button class="b s" id="ce">Cancelar</button>`);
+ const p=()=>{$('nu').textContent=n;$('oka').textContent=n>1?`Apartar ${n} números`:'Apartar número'};$('me').onclick=()=>{n=Math.max(1,n-1);p()};$('ma2').onclick=()=>{n=Math.min(30,n+1);p()};$('ce').onclick=()=>hoja('');
+ $('oka').onclick=async()=>{const b=$('oka');b.disabled=true;b.textContent='Apartando…';try{const r=await fn('apartar',{serie:k,cuantos:n,nota:$('no').value.trim()});E=r;$('q').value='';pinta();
+  hoja(`<h2>Escribe esto en la cinta</h2>${r.dados.map(c=>`<div class="gran">${esc(c)}</div>`).join('')}<p class="m">${r.dados.length>1?'Uno por pieza, en ese orden. Ya son tuyos':'Ya es tuyo'}: nadie más los puede usar.</p><button class="b" id="ce">Listo, ya lo escribí</button>`);$('ce').onclick=()=>hoja('')}catch(x){hoja('');error(x.message)}}}
+let deFoto=null;
+async function manda(id,estado){E=await fn('tarea',{id,estado});salto=0;error('');pinta();
+ if(estado!=='abrir'&&!faltan().length)fetch(FN+'aviso',{method:'POST',headers:{Authorization:'Bearer '+ANON,apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify({canal:'avisos',title:'✅ Tareas de cintas terminadas',body:(QUIEN[yo.uid]||'El equipo')+' terminó: '+D.tareas.map(t=>t.codigo).join(', ')+'. Toca para ver las fotos.',url:'caja-codigos.html'})}).catch(()=>{});scrollTo(0,0)}
+$('fo').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f||ocupado)return;ocupado=true;const id=deFoto,b=document.querySelector('[data-foto]');if(b){b.disabled=true;b.textContent='Enviando foto…'}
+ try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode().catch(()=>{throw new Error('No se pudo leer esa foto. Toma otra.')});const k=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const bl=await new Promise(o=>c.toBlob(o,'image/jpeg',.85)),{url}=await fn('foto',{id}),fd=new FormData();fd.append('cacheControl','60');fd.append('',bl,'foto.jpg');const r=await fetch(url,{method:'PUT',headers:{'x-upsert':'true'},body:fd}).catch(()=>null);if(!r||!r.ok)throw new Error('La foto no subió. Prueba otra vez.');await manda(id,'hecha')}catch(x){error(x.message);pinta()}ocupado=false};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;try{
+ if(b.id==='ot'){salto++;pinta()}else if(d.foto){deFoto=d.foto;$('fo').click()}else if(d.se)abre(d.se)
+ else if(d.no){if(confirm('¿Ya buscaste bien y no hay ninguna pieza con la cinta '+d.no+'?')){b.disabled=true;await manda(d.no,'no_esta')}}
+ else if(d.so){if(confirm('¿Seguro que '+d.so+' no quedó escrito en ninguna pieza?')){b.disabled=true;E=await fn('soltar',{codigo:d.so});pinta()}}
+ else if(d.re){if(confirm('¿Repetir la tarea '+d.re+'?')){b.disabled=true;await manda(d.re,'abrir')}}}catch(x){b.disabled=false;error(x.message)}});
+$('hoja').onclick=e=>{if(e.target===$('hoja')&&!$('oka')?.disabled)hoja('')};$('q').oninput=lista;
+$('en').onclick=async()=>{$('en').disabled=true;try{await signInWithEmailAndPassword(auth,$('ma').value.trim(),$('pa').value)}catch(x){error('Correo o contraseña incorrectos.')}$('en').disabled=false};
+onAuthStateChanged(auth,u=>{yo=u;$('log').classList.toggle('hide',!!u);if(u){$('car').classList.remove('hide');cargar()}else{$('car').classList.add('hide');$('app').classList.add('hide')}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&yo&&D&&!ocupado&&$('hoja').classList.contains('hide'))cargar()});
+</script></body></html>

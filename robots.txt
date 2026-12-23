@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /caja.html
 Disallow: /subir.html
+Disallow: /caja-codigos.html
 Disallow: /vidrios.html
 Sitemap: https://rastrobunker.github.io/sitemap.xml
