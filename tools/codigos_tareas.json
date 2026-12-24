@@ -1,29 +1,5 @@
 [
 {
-"id": "DD042",
-"tipo": "hueco",
-"codigo": "DD042",
-"t": "Defensa delantera DD042: nunca llegó la foto",
-"pasos": [
-"Busca entre las defensas delanteras una con la cinta DD042.",
-"Si la encuentras, tómale la foto con la cinta que se lea.",
-"Si no existe, toca «No existe» y ese número se usa en la próxima defensa."
-]
-},
-{
-"id": "GF065-ano",
-"tipo": "cinta",
-"codigo": "GF065",
-"t": "Guardafango Versa GF065: el año de la cinta está mal",
-"mal": "GF065",
-"malTxt": "La cinta dice 2018-22",
-"pasos": [
-"Busca el guardafango NISSAN VERSA derecho (RH), código GF065.",
-"Cambia la cinta y escribe: NISSAN VERSA RH 2020-26 ORG GF065.",
-"Toma la foto con la cinta que se lea."
-]
-},
-{
 "id": "LT004-num",
 "tipo": "cinta",
 "codigo": "LT004",
@@ -37,7 +13,8 @@
 "Quítale el LT003 y escribe LT004.",
 "La otra, la de Kia Sportage, es la LT003: no la toques.",
 "Toma la foto con la cinta que se lea."
-]
+],
+"desde": "2026-12-26"
 },
 {
 "id": "101-lado",
@@ -52,7 +29,8 @@
 "Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "GF012-lado",
@@ -67,7 +45,8 @@
 "Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "LT060-lado",
@@ -82,7 +61,8 @@
 "Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "RV038-lado",
@@ -97,7 +77,8 @@
 "Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "RV026-lado",
@@ -112,7 +93,8 @@
 "Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "RV032-lado",
@@ -127,7 +109,8 @@
 "Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "CP077-datos",
@@ -141,7 +124,8 @@
 "Agrega en la cinta el año, LH o RH, y DEL o TRA.",
 "Toma la foto con la cinta que se lea."
 ],
-"malTit": "✗ Complétale la cinta"
+"malTit": "✗ Complétale la cinta",
+"desde": "2026-12-26"
 },
 {
 "id": "MOFLE006-etiqueta",
@@ -156,6 +140,7 @@
 "Acércate a la etiqueta blanca de Mazda hasta que se lea el número completo.",
 "Toma la foto de cerca y mándala."
 ],
-"malTit": "✗ Falta la etiqueta"
+"malTit": "✗ Falta la etiqueta",
+"desde": "2026-12-26"
 }
 ]
