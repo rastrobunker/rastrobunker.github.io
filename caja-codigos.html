@@ -52,7 +52,7 @@ function pinta(){const F=faltan(),cerrado=F.length&&!dueno();
  let h='';
  if(F.length){salto=Math.min(salto,F.length-1);const N=D.tareas.length,he=N-F.length;
   h=`<h2 style="margin-top:4px">Primero las tareas: ${he} de ${N} hechas</h2><div class="av"><div style="width:${100*he/N}%"></div></div><div id="sl">`+F.map((t,i)=>`<div class="card"><div class="m">TAREA ${i+1} DE ${F.length}</div><h2>${esc(t.t)}</h2>`+
-  (t.mal?`<div class="fo"><figure class="x"><img src="f/${t.malId}.webp" alt=""><figcaption><b>✗ Cámbiale la cinta</b><br>${esc(t.malTxt)}</figcaption></figure><figure><img src="f/${t.bienId}.webp" alt=""><figcaption><b>✓ Esta está bien</b><br>${esc(t.bienTxt)}</figcaption></figure></div>`:'')+
+  (t.mal?`<div class="fo"${t.bien?"":" style=grid-template-columns:1fr"}><figure class="x"><img src="f/${t.malId}.webp" alt=""><figcaption><b>✗ Cámbiale la cinta</b><br>${esc(t.malTxt)}</figcaption></figure>${t.bien?`<figure><img src="f/${t.bienId}.webp" alt=""><figcaption><b>✓ Esta está bien</b><br>${esc(t.bienTxt)}</figcaption></figure>`:""}</div>`:'')+
   `<div class="gran">${esc(t.codigo)}</div><ol>${t.pasos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><button class="b" data-foto="${esc(t.id)}">📷 Ya la hice: poner la foto</button>`+
   (t.tipo==='hueco'?`<button class="b s" data-no="${esc(t.id)}">No existe esa pieza</button>`:'')+`</div>`).join('')+`</div>`+
   (F.length>1?`<div class="nv"><button id="an" aria-label="Tarea anterior">‹</button><span>${F.map(()=>'<i></i>').join('')}</span><button id="si" aria-label="Tarea siguiente">›</button></div>`:'')+(cerrado?'<p class="m">🔒 La lista de números se abre cuando todas las tareas estén hechas con su foto.</p>':'')}

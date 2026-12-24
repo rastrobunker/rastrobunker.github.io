@@ -20,5 +20,44 @@
 "Si lo encuentras, tómale la foto con la cinta que se lea.",
 "Si no existe, toca «No existe» y ese número se usa en el próximo absorbedor."
 ]
+},
+{
+"id": "GF065-ano",
+"tipo": "cinta",
+"codigo": "GF065",
+"t": "Guardafango Versa GF065: el año de la cinta está mal",
+"mal": "GF065",
+"malTxt": "La cinta dice 2018-22",
+"pasos": [
+"Busca el guardafango NISSAN VERSA derecho (RH), código GF065.",
+"Cambia la cinta y escribe: NISSAN VERSA RH 2020-26 ORG GF065.",
+"Toma la foto con la cinta que se lea."
+]
+},
+{
+"id": "CPA018-ano",
+"tipo": "cinta",
+"codigo": "CPA018",
+"t": "Cerradura Vitara CPA018: el año no se lee completo",
+"mal": "CPA018",
+"malTxt": "La cinta se corta en 2016-2…",
+"pasos": [
+"Busca la cerradura SUZUKI VITARA delantera derecha (RH), código CPA018.",
+"Escribe el año completo en la cinta, por ejemplo 2016-22.",
+"Toma la foto con el año que se lea."
+]
+},
+{
+"id": "CPA021-pos",
+"tipo": "cinta",
+"codigo": "CPA021",
+"t": "Cerradura Accent CPA021: falta decir si es delantera o trasera",
+"mal": "CPA021",
+"malTxt": "La cinta no dice DEL ni TRA",
+"pasos": [
+"Busca la cerradura HYUNDAI ACCENT derecha (RH), código CPA021.",
+"Mira de qué puerta es y agrega en la cinta DEL (delantera) o TRA (trasera).",
+"Toma la foto con la cinta que se lea."
+]
 }
 ]
