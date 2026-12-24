@@ -11,17 +11,6 @@
 ]
 },
 {
-"id": "FOM019",
-"tipo": "hueco",
-"codigo": "FOM019",
-"t": "Absorbedor (foam) FOM019: nunca llegó la foto",
-"pasos": [
-"Busca entre los absorbedores uno con la cinta FOM019.",
-"Si lo encuentras, tómale la foto con la cinta que se lea.",
-"Si no existe, toca «No existe» y ese número se usa en el próximo absorbedor."
-]
-},
-{
 "id": "GF065-ano",
 "tipo": "cinta",
 "codigo": "GF065",
@@ -35,29 +24,138 @@
 ]
 },
 {
-"id": "CPA018-ano",
+"id": "LT004-num",
 "tipo": "cinta",
-"codigo": "CPA018",
-"t": "Cerradura Vitara CPA018: el año no se lee completo",
-"mal": "CPA018",
-"malTxt": "La cinta se corta en 2016-2…",
+"codigo": "LT004",
+"t": "Luz de baúl Kia Sonet: tiene el número repetido",
+"mal": "LT004",
+"malTxt": "La cinta dice LT003",
+"bien": "LT003",
+"bienTxt": "LT003 es la Kia Sportage",
 "pasos": [
-"Busca la cerradura SUZUKI VITARA delantera derecha (RH), código CPA018.",
-"Escribe el año completo en la cinta, por ejemplo 2016-22.",
-"Toma la foto con el año que se lea."
+"Busca la luz trasera larga de KIA SONET 2023-26.",
+"Quítale el LT003 y escribe LT004.",
+"La otra, la de Kia Sportage, es la LT003: no la toques.",
+"Toma la foto con la cinta que se lea."
 ]
 },
 {
-"id": "CPA021-pos",
+"id": "101-lado",
 "tipo": "cinta",
-"codigo": "CPA021",
-"t": "Cerradura Accent CPA021: falta decir si es delantera o trasera",
-"mal": "CPA021",
-"malTxt": "La cinta no dice DEL ni TRA",
+"codigo": "101",
+"t": "Lámpara Honda CR-V 101: falta el lado",
+"mal": "101",
+"malTxt": "La cinta no dice LH ni RH",
 "pasos": [
-"Busca la cerradura HYUNDAI ACCENT derecha (RH), código CPA021.",
-"Mira de qué puerta es y agrega en la cinta DEL (delantera) o TRA (trasera).",
+"Busca la lámpara delantera HONDA CR-V 2007-11, código 101.",
+"Mira de qué lado es: LH = izquierdo (chofer), RH = derecho (pasajero).",
+"Agrega LH o RH en la cinta.",
 "Toma la foto con la cinta que se lea."
-]
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "GF012-lado",
+"tipo": "cinta",
+"codigo": "GF012",
+"t": "Guardafango Grand i10 GF012: falta el lado",
+"mal": "GF012",
+"malTxt": "La cinta no dice LH ni RH",
+"pasos": [
+"Busca el guardafango HYUNDAI GRAND i10 2021-25, código GF012.",
+"Mira de qué lado es: LH = izquierdo (chofer), RH = derecho (pasajero).",
+"Agrega LH o RH en la cinta.",
+"Toma la foto con la cinta que se lea."
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "LT060-lado",
+"tipo": "cinta",
+"codigo": "LT060",
+"t": "Luz trasera Montero LT060: falta el lado",
+"mal": "LT060",
+"malTxt": "La cinta no dice LH ni RH",
+"pasos": [
+"Busca la luz MITSUBISHI MONTERO 1999-2003, código LT060.",
+"Mira de qué lado es: LH = izquierdo (chofer), RH = derecho (pasajero).",
+"Agrega LH o RH en la cinta.",
+"Toma la foto con la cinta que se lea."
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "RV038-lado",
+"tipo": "cinta",
+"codigo": "RV038",
+"t": "Retrovisor RAM RV038: falta el lado",
+"mal": "RV038",
+"malTxt": "La cinta no dice LH ni RH",
+"pasos": [
+"Busca el retrovisor de la DODGE RAM 2019-24, código RV038.",
+"Mira de qué lado es: LH = izquierdo (chofer), RH = derecho (pasajero).",
+"Agrega LH o RH en la cinta.",
+"Toma la foto con la cinta que se lea."
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "RV026-lado",
+"tipo": "cinta",
+"codigo": "RV026",
+"t": "Cover de retrovisor Hilux RV026: falta el lado",
+"mal": "RV026",
+"malTxt": "La cinta no dice LH ni RH",
+"pasos": [
+"Busca el cover de retrovisor TOYOTA HILUX / INNOVA 2012-19, código RV026.",
+"Mira de qué lado es: LH = izquierdo (chofer), RH = derecho (pasajero).",
+"Agrega LH o RH en la cinta.",
+"Toma la foto con la cinta que se lea."
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "RV032-lado",
+"tipo": "cinta",
+"codigo": "RV032",
+"t": "Cover de retrovisor Land Cruiser RV032: falta el lado",
+"mal": "RV032",
+"malTxt": "La cinta no dice LH ni RH",
+"pasos": [
+"Busca el cover de retrovisor TOYOTA LAND CRUISER 2012-15, código RV032.",
+"Mira de qué lado es: LH = izquierdo (chofer), RH = derecho (pasajero).",
+"Agrega LH o RH en la cinta.",
+"Toma la foto con la cinta que se lea."
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "CP077-datos",
+"tipo": "cinta",
+"codigo": "CP077",
+"t": "Cubrepolvo CR-V CP077: faltan el año y el lado",
+"mal": "CP077",
+"malTxt": "La cinta solo dice Honda CR-V",
+"pasos": [
+"Busca el cubrepolvo HONDA CR-V, código CP077.",
+"Agrega en la cinta el año, LH o RH, y DEL o TRA.",
+"Toma la foto con la cinta que se lea."
+],
+"malTit": "✗ Complétale la cinta"
+},
+{
+"id": "MOFLE006-etiqueta",
+"tipo": "cinta",
+"codigo": "MOFLE006",
+"t": "Mofle Mazda CX-5 MOFLE006: foto de la etiqueta",
+"mal": "MOFLE006",
+"malTxt": "Falta leer esta etiqueta blanca",
+"pasos": [
+"Busca el mofle nuevo MAZDA CX-5, código MOFLE006.",
+"No quites ninguna etiqueta.",
+"Acércate a la etiqueta blanca de Mazda hasta que se lea el número completo.",
+"Toma la foto de cerca y mándala."
+],
+"malTit": "✗ Falta la etiqueta"
 }
 ]
