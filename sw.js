@@ -1,7 +1,7 @@
 // Rastro Bunker - service worker.
 // 1) Permite INSTALAR el sitio como app (no cachea el catalogo a proposito).
 // 2) Recibe los avisos de la caja (Web Push): recibos para el telefono del bunker y ventas para el dueño.
-const VERSION = 'rb-v5';
+const VERSION = 'rb-v6';
 const AVISO = 'https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso', ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1bWR1bGN2dm54c2RhZ255c3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTY3NDYsImV4cCI6MjExMDgzMjc0Nn0.uL6KZifTwgOy1nc7VBvgjyiyXjFqWJZIsfWUPKR-wcQ';
 
 self.addEventListener('install', (e) => {
@@ -51,4 +51,13 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || 'caja.html', self.registration.scope).href;
   e.waitUntil(clients.openWindow(url));
+});
+
+/* 26-dic: si el navegador cambia o vence el registro, se vuelve a registrar solo, sin abrir la caja */
+self.addEventListener('pushsubscriptionchange', (e) => {
+  e.waitUntil((async () => {
+    const k = 'BMxsrBZH1PoJ9UF8k9iRYwJUI8yxKempdr9I1xLpAfNHrztr4wPnkRnS8nu9wWMUlgoYl5MJvsBymtY_ECAxlC0'.replace(/-/g, '+').replace(/_/g, '/') + '=';
+    const s = e.newSubscription || await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(k), (c) => c.charCodeAt(0)) });
+    await fetch(AVISO, { method: 'POST', headers: { Authorization: 'Bearer ' + ANON, apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'sub', canal: 'avisos', sub: s.toJSON(), quien: 'renovado solo' }) });
+  })());
 });
