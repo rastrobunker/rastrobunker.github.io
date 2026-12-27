@@ -396,17 +396,17 @@ const EN_MANO_INI = 70; // efectivo que había en mano el lunes 12-oct-2026
 const rentaFuera = k => PAGOS_HECHOS['renta|' + k] ? 1284 : 0; // renta pagada fuera de la caja: se resta del saldo de ese mes // pagados fuera de la caja (renta oct con préstamos)
 const DEUDAS_OCULTAS = r => r._id === 'deuda-astrid' || r._id === 'deuda-maxuel' || r._id === 'deuda-leonardo' || /^leo(nardo)?\b/.test(String(r.concepto||'').trim().toLowerCase()) || /^maxuel/.test(String(r.concepto||'').trim().toLowerCase()) || /^(deuda )?astrid/.test(String(r.concepto||'').trim().toLowerCase()); // deuda de Astrid ya no va (12-oct)
 const enSaldo = v => String(v.fecha) >= SALDO_DESDE || (String(v.fecha) >= '2026-10-11T05:00:00Z' && JSON.stringify(v).toLowerCase().includes('apv')); // defensa APV vendida el 12-oct sí cuenta
-const AVISOS = 'rb-avisos-334c8ec66412'; // tema de la app ntfy para las notificaciones de venta
-/* manda el aviso al teléfono; si no sale (sin internet, ntfy caído o con límite), se avisa en pantalla en vez de callarse */
-const RECIBOS = 'rb-recibos-6b8e6dc01262'; // tema ntfy del teléfono de Búnker Nº1: ahí llegan los recibos para enviar al cliente
-/* 22-dic: ntfy.sh dejó de aceptar envíos desde la caja; ahora los avisos van por Web Push (función "aviso" de Supabase). Los teléfonos se activan en avisos.html */
+const AVISOS = 'rb-avisos-334c8ec66412'; // avisos de venta
+/* manda el aviso al teléfono; si no sale (sin internet), se avisa en pantalla en vez de callarse */
+const RECIBOS = 'rb-recibos-6b8e6dc01262'; // teléfono de Búnker Nº1: ahí llegan los recibos para enviar al cliente
+/* los avisos van por Web Push (función "aviso" de Supabase). Los teléfonos se activan en avisos.html */
 const FN_AVISO = 'https://pumdulcvvnxsdagnysur.supabase.co/functions/v1/aviso';
 function push(o){
   const ir = () => fetch(FN_AVISO, {method: 'POST', headers: {Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON, 'Content-Type': 'application/json'}, body: JSON.stringify(o)})
-    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('aviso ' + r.status + ' ' + (j.error || '')); if (o.canal === 'avisos' && j.app && j.app.ok) return j; /* 23-dic: también salió por la app ntfy */ if (!j.total) throw new Error('ningún teléfono tiene activados los avisos de ' + o.canal + ' (abre avisos.html en ese teléfono)'); if (!j.ok) throw new Error('el registro de ' + o.canal + ' venció: hay que abrir la caja en ese teléfono'); return j; });
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('aviso ' + r.status + ' ' + (j.error || '')); if (!j.total) throw new Error('ningún teléfono tiene activados los avisos de ' + o.canal + ' (abre avisos.html en ese teléfono)'); if (!j.ok) throw new Error('el registro de ' + o.canal + ' venció: hay que abrir la caja en ese teléfono'); return j; });
   return ir().catch(() => new Promise(ok => setTimeout(ok, 3000)).then(ir)).then(() => true).catch(e => { console.warn('Aviso al teléfono no enviado', e); avisoNoSalio(String(e && e.message || e)); return false; });
 }
-function ntfy(q, body, tema){
+function avisar(q, body, tema){
   return push({canal: tema === RECIBOS ? 'recibos' : 'avisos', tag: 'av-' + Date.now(), title: q.get('title') || 'Rastro Búnker', body, url: (q.get('click') || 'caja.html').replace('https://rastrobunker.github.io/', '')});
 }
 function avisoNoSalio(motivo){
@@ -451,9 +451,9 @@ $('lOlv').onclick = async () => {
 $('salir').onclick = () => { if (confirm('¿Cerrar sesión en este dispositivo?')) signOut(auth); };
 $('probarAviso').onclick = async () => { const b = $('probarAviso'); b.disabled = true; b.textContent = 'Enviando…';
   const q = new URLSearchParams({title: 'Prueba de la caja', tags: 'bell', priority: 'high', click: 'https://rastrobunker.github.io/caja.html'});
-  const ok = await ntfy(q, 'Desde ' + (NOMBRES[yo] || 'equipo') + ' · ' + new Date().toLocaleString('es-PA'));
+  const ok = await avisar(q, 'Desde ' + (NOMBRES[yo] || 'equipo') + ' · ' + new Date().toLocaleString('es-PA'));
   b.disabled = false; b.textContent = 'Probar aviso';
-  if (ok) alert('✓ La caja mandó el aviso. Si no te sonó en el teléfono, el problema es la app ntfy del teléfono (suscripción o ahorro de batería).'); };
+  if (ok) alert('✓ La caja mandó el aviso. Si no te sonó en el teléfono, es el ahorro de batería del teléfono: Ajustes, Aplicaciones, Chrome, Batería, Sin restricciones.'); };
 
 let subs = [];
 onAuthStateChanged(auth, u => {
@@ -480,7 +480,7 @@ function avisarCaja(titulo, txt){
   if (dueno) return;
   titulo = titulo.replace(/^Caja/, rol === 'caja' ? 'Caja' : (NOMBRES[yo] || 'Vendedor')); txt = String(txt).replace('Por: caja (brsale26)', 'Por: ' + porQuien());
   const q = new URLSearchParams({title: titulo, tags: 'pencil2', priority: 'default', click: 'https://rastrobunker.github.io/caja.html'});
-  ntfy(q, txt);
+  avisar(q, txt);
 }
 const descReg = (t, r) => t === 'ventas' ? `${r.codigo ? r.codigo + ' ' : ''}${r.nombre || ''} · ${money(r.total)}` : `${r.concepto || ''}${r.detalle ? ' (' + r.detalle + ')' : ''} · ${money(r.monto)}`;
 async function guardar(t, data){
@@ -505,7 +505,7 @@ function avisarFalloCatalogo(codigo, n){
   b.textContent = '⚠ La venta SÍ se guardó, pero el catálogo NO se actualizó (código ' + codigo + ', ' + n + ' ud.). Avísale al dueño antes de vender esa pieza. Toca para cerrar.';
   b.onclick = () => b.remove(); document.body.appendChild(b);
   const q = new URLSearchParams({title: '⚠ Catálogo sin actualizar', tags: 'warning', priority: 'high'});
-  ntfy(q, 'Código ' + codigo + ' (' + n + ' ud.) no se marcó como vendido en el catálogo. Revisar reglas de vendidos o la cuenta que registró la venta.');
+  avisar(q, 'Código ' + codigo + ' (' + n + ' ud.) no se marcó como vendido en el catálogo. Revisar reglas de vendidos o la cuenta que registró la venta.');
 }
 
 /* ---------- solo dueño: carga inicial y respaldo diario ---------- */
@@ -1121,11 +1121,11 @@ function pintarPrestamos(){
 }
 function pintarGastos(){ pintarDeudas(); pintarPrestamos(); pintarFijos(); pintarComisiones(); if ($('gPer')) extrasGasto(); }
 
-/* ---------- aviso al teléfono (app ntfy) ---------- */
+/* ---------- aviso al teléfono ---------- */
 function avisarVenta(v){
   const txt = `${money(v.total)} · ${v.codigo ? v.codigo + ' ' : ''}${v.nombre}${v.cantidad > 1 ? ' (x' + v.cantidad + ')' : ''}\nCliente: ${v.cliente || '—'} · por ${NOMBRES[yo] || 'equipo'}`;
   const q = new URLSearchParams({title: 'Venta registrada ' + money(v.total), tags: 'moneybag', priority: 'high', click: 'https://rastrobunker.github.io/caja.html'});
-  ntfy(q, txt);
+  avisar(q, txt);
 }
 
 /* ---------- recibo ---------- */
@@ -1297,7 +1297,7 @@ $('recX').onclick = () => {
 /* ---------- 19-dic-2026: editar con motivo, aviso de pieza repetida, historial y novedades ---------- */
 function avisarCambio(titulo, txt){
   const q = new URLSearchParams({title: titulo + ' · ' + porQuien(), tags: 'warning', priority: 'high', click: 'https://rastrobunker.github.io/caja.html'});
-  ntfy(q, txt + '\nPor: ' + porQuien());
+  avisar(q, txt + '\nPor: ' + porQuien());
 }
 /* ¿Ya está apuntada como vendida? Mira la lista pública de vendidos (todas las cuentas), no solo las ventas que ve este usuario */
 async function vendidasDe(c){
