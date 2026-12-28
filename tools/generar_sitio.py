@@ -233,7 +233,11 @@ def pagina(ruta, titulo, desc, miga, cuerpo, img=None, tipo='website', ld=None, 
 {PIE}</body></html>
 ''')
     return url
+def aviso_rep(p):
+    m = re.search(r'\([^)]*reparad[^)]*\)', p.get('detalle') or '', re.I)
+    return ' ' + m.group(0) if m else ''
 def tarjeta(p, titulo, sub):
+    titulo += aviso_rep(p)
     f = f'o/{p["id"]}.jpg'
     im = f'<img loading="lazy" src="../{f}" alt="{e(nombre_de(p))}" width="640" height="480">' if os.path.exists(f) else ''
     return f'<a class="pz" href="../p/{e(str(p["codigo"]))}.html">{im}<i class="cinta">{e(str(p["codigo"]))}</i><b>{e(titulo)}</b><span>{e(sub)}</span></a>'
@@ -320,7 +324,7 @@ for p in prod:
     _aj = {'CR001': 1}.get(str(cod), 0)  # venta vieja de la copa (hoy COPA000) guardada como CR001
     cuerpo = f'''<div class="w"><div style="padding-top:18px">@@MIGA@@</div><div class="ficha">
 <div class="foto">{f'<img src="../{idx.get(str(p["id"]), f'f/{p["id"]}.webp')}" alt="{e(nombre)}" width="760" height="570">' if tiene else ''}<i class="cinta">{e(cod)}</i></div>
-<div><h1 style="font-size:clamp(26px,5vw,36px)">{e(nombre)}</h1>{dl}
+<div><h1 style="font-size:clamp(26px,5vw,36px)">{e(nombre + aviso_rep(p))}</h1>{dl}
 <p id="vend" class="aviso"{'' if vend else ' hidden'}>Esta pieza ya se vendió. Escríbenos y te avisamos cuando llegue otra igual.</p>
 <a class="btn wa" href="{e(wa)}">Consultar precio por WhatsApp</a>
 <a class="btn rojo" href="../?p={cod}">Ver en el catálogo</a>{mas}
