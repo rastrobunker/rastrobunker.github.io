@@ -4,7 +4,7 @@ import json,re,sys,collections,os,datetime
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PRE,PACK,FECHA=sys.argv[1:4]
 V={'GB':('Gaby','6512-0680','B')}; NOM,WA,ST=V[PRE]
-BASE='pub/GB-lote27dic.html'
+BASE='tools/pack_plantilla.html'
 s=open('index.html',encoding='utf-8').read();k='const PRODUCTOS_INICIALES = '
 P,_=json.JSONDecoder().raw_decode(s,s.index(k+'[')+len(k)); C={p['codigo']:p for p in P}
 mk=json.load(open('marketplace.json')); vj=json.load(open('vendidos.json'))['d']
