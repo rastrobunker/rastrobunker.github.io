@@ -589,6 +589,44 @@ $('vCod').addEventListener('input', () => {
     else if (cant > 1) h.textContent += ` · quedan ${cant - n} de ${cant}`; });
 });
 $('vNom').addEventListener('input', () => delete $('vNom').dataset.auto);
+
+/* ---------- 28-dic: la caja abierta se pone al día sola ----------
+   Una pestaña abierta por días se queda con la lista de piezas vieja y decía "No está en el catálogo" en piezas que sí están. */
+let catPedido = 0;
+async function traerCat(){
+  if (Date.now() - catPedido < 20000) return false;
+  catPedido = Date.now();
+  const t = await (await fetch('caja.html?x=' + Date.now(), {cache: 'no-store'})).text();
+  const lee = n => { const m = t.match(new RegExp('^const ' + n + ' = (\\{.*\\});', 'm')); return m ? JSON.parse(m[1]) : null; };
+  const N = lee('CAT'), K = lee('CAT_CANT'), R = lee('PARTES'); if (!N) return false;
+  let nuevas = 0;
+  for (const c in N) { if (!CAT[c]) { CAT[c] = N[c]; nuevas++; } else CAT[c][0] = N[c][0]; CAT_P0[c] = N[c][1]; CAT[c][1] = PREC[c] != null ? PREC[c] : N[c][1]; CATU[c.toUpperCase()] = c; }
+  if (K) Object.assign(CAT_CANT, K); if (R) Object.assign(PARTES, R);
+  if (nuevas) $('cods').innerHTML = Object.keys(CAT).map(c => `<option value="${esc(c)}">${esc(CAT[c][0])}</option>`).join('');
+  return nuevas > 0;
+}
+let tNoEsta;
+$('vCod').addEventListener('input', () => {
+  clearTimeout(tNoEsta); const c = normCod($('vCod').value);
+  if (c.length < 3 || CAT[c]) return;
+  tNoEsta = setTimeout(() => traerCat().then(() => { if (CAT[c] && normCod($('vCod').value) === c) $('vCod').dispatchEvent(new Event('input')); }).catch(() => {}), 700);
+});
+let toque = Date.now(); ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { toque = Date.now(); }, true));
+const cajaLibre = () => !carro.length && Date.now() - toque > 120000 && [...document.querySelectorAll('input,textarea')].every(e => ['checkbox', 'radio', 'hidden', 'file'].includes(e.type) || !e.offsetParent || e.value === e.defaultValue);
+async function revisarVersion(){
+  try {
+    const r = await fetch('caja.html', {method: 'HEAD', cache: 'no-store'}), n = Date.parse(r.headers.get('last-modified')), yo = Date.parse(document.lastModified);
+    if (!r.ok || !n || !yo || n - yo < 5000) return;
+    if (cajaLibre() && +(sessionStorage.getItem('rb-recarga') || 0) !== n) { sessionStorage.setItem('rb-recarga', n); return location.reload(); }
+    traerCat().catch(() => {});
+    if ($('rbNueva')) return;
+    const b = document.createElement('button'); b.id = 'rbNueva'; b.type = 'button'; b.textContent = '🔄 Hay una versión nueva de la caja. Toca aquí para actualizar';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:9999;padding:14px;border:0;border-radius:12px;background:#E8A33D;color:#111;font:700 15px/1.3 inherit;font-family:inherit;box-shadow:0 6px 20px #0008';
+    b.onclick = () => location.reload(); document.body.appendChild(b);
+  } catch (e) {}
+}
+setTimeout(revisarVersion, 15000); setInterval(revisarVersion, 300000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });
 $('vCant').addEventListener('input', () => { if (/^EN\d/.test(normCod($('vCod').value))) $('vCod').dispatchEvent(new Event('input')); });
 const fechaParaMes = () => { const hoy = new Date(); return mesKey(cur) === mesKey(hoy) ? hoy : new Date(cur.getFullYear(), cur.getMonth(), 1, 12); };
 let carro = [];
