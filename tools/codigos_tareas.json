@@ -1,1 +1,19 @@
-[{"id": "CP077-datos", "tipo": "cinta", "codigo": "CP077", "t": "Cubrepolvo CR-V CP077: faltan el año y el lado", "mal": "CP077", "malTxt": "La cinta solo dice Honda CR-V", "pasos": ["Busca el cubrepolvo HONDA CR-V, código CP077.", "Agrega en la cinta el año, LH o RH, y DEL o TRA.", "Toma la foto con la cinta que se lea."], "malTit": "✗ Complétale la cinta", "desde": "2026-12-26"}, {"id": "MOFLE006-etiqueta", "tipo": "cinta", "codigo": "MOFLE006", "t": "Mofle Mazda CX-5 MOFLE006: foto de la etiqueta", "mal": "MOFLE006", "malTxt": "Falta leer esta etiqueta blanca", "pasos": ["Busca el mofle nuevo MAZDA CX-5, código MOFLE006.", "No quites ninguna etiqueta.", "Acércate a la etiqueta blanca de Mazda hasta que se lea el número completo.", "Toma la foto de cerca y mándala."], "malTit": "✗ Falta la etiqueta", "desde": "2026-12-26"}, {"id": "MLT074-num", "tipo": "cinta", "codigo": "MLT074", "t": "Moldura trasera NISSAN X-TRAIL 2007-14: cambia de número", "mal": "MLT074", "malTxt": "La cinta dice MLT076", "pasos": ["Busca la pieza: Moldura trasera NISSAN X-TRAIL 2007-14, la que dice MLT076.", "Tapa el MLT076 y escribe MLT074.", "Toma la foto con la cinta que se lea."], "desde": "2026-12-28"}, {"id": "DA056-num", "tipo": "cinta", "codigo": "DA056", "t": "Depósito de agua SUZUKI SWIFT 2019-22: cambia de número", "mal": "DA056", "malTxt": "La cinta dice DA065", "pasos": ["Busca la pieza: Depósito de agua SUZUKI SWIFT 2019-22, la que dice DA065.", "Tapa el DA065 y escribe DA056.", "Toma la foto con la cinta que se lea."], "desde": "2026-12-28"}]
+[
+ {
+  "id": "RIN013-repetido",
+  "tipo": "cinta",
+  "codigo": "RIN016",
+  "t": "Dos rines con el código RIN013",
+  "mal": "RIN016",
+  "malTxt": "NISSAN 17x7 (6KH0C). La cinta dice RIN013",
+  "bien": "RIN013",
+  "bienTxt": "TOYOTA Hilux 17x6 (Brazil)",
+  "pasos": [
+   "Busca el rin NISSAN 17x7 plateado que dice RIN013.",
+   "Cámbiale solo el código: ahora es RIN016.",
+   "Toma la foto con la cinta nueva y mándala.",
+   "El rin TOYOTA se queda como RIN013. No lo toques."
+  ],
+  "desde": "2026-12-29"
+ }
+]
