@@ -14,7 +14,7 @@ exec(src[src.index('UP={'):src.index("logo=Image")])   # veh, pieza, lado, titul
 QUOTA={'Lámpara Delantera':9,'Defensa Delantera':8,'Parrilla':7,'Defensa Trasera':4,'Lámpara Trasera':4,'Flare':3,'Cover de Alógena':2,'Marco de Radiador':2,'Retrovisor':2,'Guardafango':2,'Halógenas / Faros antiniebla':2,'Cubrepolvo':1,'Tapa de Baúl':1,'Capó':1,'Puerta':1,'Refuerzo Delantero':1}
 # foto mala, cinta al revés o dato en duda (28-dic): quitar de aquí cuando se arregle
 FOTO={'DT127','730','101','723','134','148','832','HA070','CH005','CH113','RV021','LT051','CH036','RV004','LT059','HA073','CH037','LT063','CH063','HA014','HA100','RV022','DT080','DDI010','TM021','HA057','HA101'}
-EXC={'878','860','DT270','DT271'}|FOTO|{t['codigo'] for t in json.load(open('tools/codigos_tareas.json'))}
+EXC={'878','860','DT270','DT271','112'}|FOTO|{t['codigo'] for t in json.load(open('tools/codigos_tareas.json'))}
 MALO=re.compile(r'solo sirve|rajad|quebrad|rot[ao]\b|partid|no enciende|dañad|falta|sin foco|detalle|reparad|incomplet',re.I)
 def mod(p): return re.sub(r'[^A-Z0-9]+',' ',(p['modelo'] or '').upper()).split()[:2]
 def key(p): return (p['marca'],tuple(mod(p)),p['categoria'],p['lado'])
