@@ -293,6 +293,7 @@ main,nav{display:none}body.dentro main{display:block}body.dentro nav{display:fle
 </div></div>
 <nav><button class="tab on" data-s="ventas">Ventas</button><button class="tab no-vend" data-s="gastos">Gastos</button><button class="tab no-vend" data-s="resumen">Resumen</button><button class="tab adm2" data-s="papelera">Papelera</button></nav>
 
+<script src="recibo-msg.js?v=99e75220"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -470,7 +471,7 @@ onAuthStateChanged(auth, u => {
   if (dueno) subs.push(onSnapshot(collection(fs, 'propuestas'), s => { PROP = s.docs.map(d => ({...d.data(), _id: d.id})); pintarProp(); }, () => {}));
   if (dueno) subs.push(onSnapshot(collection(fs, 'vendidos'), s => { VEND = {}; s.docs.forEach(d => { const f = d.data(), n = parseInt(f.unidades || 0, 10); const nn = n - (({CR001: 1})[f.codigo] || 0); if (f.codigo && nn > 0) VEND[f.codigo] = nn; }); pintarCatStats(); }, () => {}));
   for (const t of (rol === 'vendedor' ? ['ventas'] : ['ventas','gastos'])) subs.push(onSnapshot(rol === 'vendedor' ? query(collection(fs, t), where('fecha', '>=', new Date(Date.now() - 8 * 864e5).toISOString())) : collection(fs, t), /* 22-dic: vendedores ven las ventas de la última semana (de todos) */
-    s => { datos[t] = s.docs.map(d => ({...d.data(), _id: d.id, _t: t})); if (t === 'gastos') datos[t] = datos[t].map(ABONO_A_GASTO); setSync('En vivo','on'); pintar(); if (t === 'ventas') rhListo = true; pintarRecHoy(); if (dueno) arranqueDueno(); if (t === 'gastos') sembrarDeudas(); },
+    s => { datos[t] = s.docs.map(d => ({...d.data(), _id: d.id, _t: t})); if (t === 'gastos') datos[t] = datos[t].map(ABONO_A_GASTO); setSync('En vivo','on'); pintar(); if (t === 'ventas') leerEnviados(); if (t === 'ventas') rhListo = true; pintarRecHoy(); if (dueno) arranqueDueno(); if (t === 'gastos') sembrarDeudas(); },
     e => setSync(e.code === 'permission-denied' ? 'Sin permiso' : 'Sin conexión', 'off')));
 });
 
@@ -1275,7 +1276,7 @@ async function subeRecibo(v, blob){
 }
 let recNuevo = false, recEnviado = false, recGrupo = false;
 async function abrirRecibo(v, nuevo){
-  recV = v; recBlob = null; recNuevo = !!nuevo; recEnviado = !!v.reciboEnviado; recGrupo = !!v.reciboGrupo;
+  recV = v; recBlob = null; recNuevo = !!nuevo; recEnviado = !!enviadoEn(v); recGrupo = !!v.reciboGrupo;
   $('recShare').className = 'btn wa'; $('recBk').parentNode.insertBefore($('recShare'), $('recBk')); $('recBk').className = 'btn sec'; $('recImg').removeAttribute('src'); $('modal').classList.add('on');
   const ok = !telValido(v.tel);
   $('recCli').style.display = ok && rol !== 'vendedor' ? 'block' : 'none';
@@ -1315,7 +1316,7 @@ $('recCli').onclick = async () => {
   /* 22-dic: mismo mensaje que recibo.html: quiénes somos, link del recibo y garantía; en Android abre WhatsApp Business */
   $('recCli').disabled = true; const url = await urlRecibo(recV, recBlob); $('recCli').disabled = false;
   const L = textoRecibo(recV).split('\n').filter(x => /^(Pieza|Total)/.test(x)).join('\n');
-  const e = encodeURIComponent('Hola 👋 Le saluda *Rastro Búnker*. Gracias por su compra.\n\n🧾 *Este es el recibo de su pieza*\n' + L + (url ? '\n\nVea su recibo aquí 👇\nhttps://rastrobunker.github.io/r.html?r=' + url.split('/').pop() : '') + '\n\n⚠️ *GARANTÍA: 3 DÍAS HÁBILES*\nTiene 3 días hábiles para revisar que la pieza esté bien y le quede a su auto. *Pasado ese plazo no hay devolución.*');
+  const e = encodeURIComponent(RBRecibo.mensaje(L, url ? 'https://rastrobunker.github.io/r.html?r=' + url.split('/').pop() : ''));
   const wa = `https://wa.me/${telWA(recV.tel)}?text=${e}`;
   location.href = /android/i.test(navigator.userAgent) ? `intent://send?phone=${telWA(recV.tel)}&text=${e}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(wa)};end` : wa;
   recEnviado = true;
@@ -1436,7 +1437,7 @@ function item(r, papelera){
     : (r._t === 'ventas' ? `<button data-a="rec" ${k}>Recibo</button>` : '') + (puedoTocar(r) ? `${r._t === 'ventas' ? `<button class="bed" data-a="edit" ${k}>✏️ Editar</button>${rol !== 'vendedor' && r.vendedor ? `<button data-a="com" ${k}>Comisión</button>` : ''}<button class="bdev" data-a="dev" ${k}>↩ Devolución</button>` : ''}${puedeBorrar() ? `<button data-a="del" ${k}>Borrar</button>` : ''}` : '');
   const ultNota = [...(r.hist||[])].reverse().find(h => h.nota);
   const editado = ((r.hist||[]).length > 1 ? '<span class="tag">editado</span>' : '') + (papelera ? (r.devolucion ? '<span class="tag dev">DEVOLUCIÓN</span>' : '<span class="tag bor">BORRADA</span>') : '');
-  const recTag = r._t === 'ventas' && !papelera && rol !== 'vendedor' && String(r.fecha || '') >= '2026-12-21' ? (r.reciboEnviado || r.reciboBunker ? '<span class="tag dev">✓ recibo</span>' : '<span class="tag bor">sin recibo</span>') : '';
+  const recTag = r._t === 'ventas' && !papelera && rol !== 'vendedor' && String(r.fecha || '') >= '2026-12-21' ? (enviadoEn(r) ? '<span class="tag dev">✓ recibo enviado al cliente · ' + esc(fechaHora(enviadoEn(r))) + '</span>' : String(r.fecha) < REC_DESDE && r.reciboBunker ? '<span class="tag">recibo: no quedó anotado</span>' : '<span class="tag bor">✗ recibo no enviado</span>') : '';
   const notaH = (recTag ? `<div>${recTag}</div>` : '') + (papelera ? `<div class="nota">${r.devolucion ? '↩ Devuelta' : '🗑 Borrada'} el ${fechaHora(r.borradoEn)} por ${esc(quien(r.borradoPor))}${r.motivo ? ': ' + esc(r.motivo) : ''}</div>` : (ultNota ? `<div class="nota">✏️ ${esc(quien(ultNota.por))}: ${esc(ultNota.nota)}</div>` : ''));
   const ico = r._t === 'gastos' ? (r.tipo === 'abono' ? '↩' : r.tipo === 'deuda' ? '⚑' : (CATS[r.cat] || CATS.otros).i) : '—';
   const extra = [r.cliente ? 'Cliente: ' + r.cliente : '', r.cantidad > 1 ? r.cantidad + ' unidades' : '', r.vendedor ? 'Vendió: ' + r.vendedor + (rol !== 'vendedor' && r.comision != null ? ` (${r.comPct}% = ${money(r.comision)})` : '') : '', r.pago || '', r.origen ? 'Llegó por: ' + r.origen : '', r.fallos && r.fallos.length ? 'Falló: día ' + r.fallos.join(', ') : ''].filter(Boolean).join(' · ');
@@ -1474,6 +1475,22 @@ function pintarPorVend(k){
   const txt = `*Rastro Búnker · Vendido por vendedor*\nDesde el 17-sep-2026 hasta hoy ${new Date().toLocaleDateString('es-PA')}\n\n` + L.map((p,i) => `${i+1}. *${p.n}*: ${p.pz} pieza${p.pz === 1 ? '' : 's'} · ${money(p.tot)} (este mes ${money(p.totM)})`).join('\n') + `\n\n*TOTAL: ${T.pz} piezas · ${money(T.tot)}*`;
   const a = $('porVendWa'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
 }
+/* 29-dic-2026: verde SOLO cuando se abrió el envío al cliente (desde la caja o desde el aviso de Búnker Nº1, que lo anota en Supabase) */
+const REC_DESDE = '2026-12-29T05:00:00Z', ENV = {}, HUE = {};
+const claveRec = v => v.reciboUrl ? v.reciboUrl.split('/').pop() : '';
+function enviadoEn(v){ return v.reciboEnviado || (HUE[claveRec(v)] && ENV[HUE[claveRec(v)]]) || ''; }
+let envAnt = '';
+async function leerEnviados(){
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/recibos_enviados?select=h,en&order=en.desc&limit=1000`, {headers: {apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON}, cache: 'no-store'});
+    if (!r.ok) return;
+    (await r.json()).forEach(x => { ENV[x.h] = x.en; });
+    for (const v of datos.ventas) { const k = claveRec(v); if (k && !HUE[k] && String(v.fecha) >= REC_DESDE) HUE[k] = await RBRecibo.huella(k); }
+    const f = Object.keys(ENV).length + '|' + Object.keys(HUE).length; if (f !== envAnt) { envAnt = f; pintar(); pintarRecHoy(); }
+  } catch(e) { console.warn('recibos enviados', e); }
+}
+setInterval(() => { if (yo && !document.hidden) leerEnviados(); }, 45000);
+document.addEventListener('visibilitychange', () => { if (yo && !document.hidden) leerEnviados(); });
 function pintar(){
   const k = mesKey(cur), ml = cur.toLocaleDateString('es-PA',{month:'long',year:'numeric'});
   $('mesLbl').textContent = ml.charAt(0).toUpperCase() + ml.slice(1);
@@ -1591,12 +1608,12 @@ function pintarRecHoy(){
   const hoy = new Date(), es = x => x && new Date(x).toDateString() === hoy.toDateString();
   const vs = datos.ventas.filter(v => !v.borrado && String(v.fecha) >= VENTAS_DESDE && es(v.fecha));
   const G = {}; vs.forEach(v => { const k = v.grupo || v._id; (G[k] = G[k] || []).push(v); });
-  const est = L => L.some(v => v.reciboEnviado) ? 2 : L.some(v => v.reciboBunker) ? 1 : 0;
+  const est = L => L.some(enviadoEn) ? 2 : L.some(v => v.reciboBunker) ? 1 : 0;
   const R = Object.values(G).map(L => ({L, v: L[0], e: est(L), tot: r2(L.reduce((s, v) => s + (+v.total || 0), 0))}))
     .sort((a, b) => a.e - b.e || String(a.v.fecha).localeCompare(String(b.v.fecha)));
   const falta = R.filter(x => x.e < 2).length;
-  $('rhSub').textContent = !R.length ? '' : falta ? `Faltan ${falta} de ${R.length} recibo${R.length === 1 ? '' : 's'} por enviar al cliente. Toca "Enviar recibo" y luego "📲 Enviar recibo al cliente".` : `Los ${R.length} recibo${R.length === 1 ? '' : 's'} de hoy ya se enviaron al cliente.`;
-  const tag = e => e === 2 ? '<span class="tag dev">✓ enviado al cliente</span>' : e === 1 ? '<span class="tag">en el teléfono de Búnker Nº1</span>' : '<span class="tag bor">sin enviar</span>';
+  $('rhSub').textContent = !R.length ? '' : falta ? `Faltan ${falta} de ${R.length} recibo${R.length === 1 ? '' : 's'} por enviar al cliente. Toca "Enviar recibo" y luego "📲 Enviar directo al cliente".` : `Los ${R.length} recibo${R.length === 1 ? '' : 's'} de hoy ya se enviaron al cliente.`;
+  const tag = e => e === 2 ? '<span class="tag dev">✓ enviado al cliente</span>' : '<span class="tag bor">✗ no enviado</span>';
   $('rhList').innerHTML = R.length ? R.map(({L, v, e, tot}) => {
     const tel = telLimpio(v.tel), nom = L.map(x => x.nombre).filter(Boolean).join(' + '), cod = L.map(x => x.codigo).filter(Boolean).join(', ');
     return `<li><span class="code">${esc(cod || '—')}</span><div><div class="nm">${esc(nom || 'Venta')}</div><div class="ob">Cliente: ${esc(v.cliente || '—')} · ${tel ? esc(tel.replace(/(\d{4})(\d{4})/, '$1-$2')) : 'sin WhatsApp'}</div><div>${tag(e)}</div><div class="who">${fechaHora(v.fecha)} · ${esc(quien(v.por))}</div></div><span class="amt">${money(tot)}</span><div class="acts"><button data-rh="${esc(v._id)}">📲 ${e === 2 ? 'Ver recibo' : 'Enviar recibo'}</button></div></li>`;
