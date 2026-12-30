@@ -6,7 +6,7 @@
 <div class="tel" id="cli"></div><a class="b" id="b">📤 ENVIAR RECIBO AL CLIENTE</a>
 <p>Se abre el chat del cliente con todo escrito. Solo toca <b>Enviar</b> ➤</p>
 <p id="ok" style="color:#7ee2a8;font-weight:700"></p><div id="msg"></div><img id="img" alt="Recibo">
-<script src="recibo-msg.js?v=99e75220"></script>
+<script src="recibo-msg.js?v=f0f3293f"></script>
 <script>
 const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),img=q.get('i')||'',tel=(q.get('tel')||'').replace(/\D/g,'');
 const L=(q.get('t')||'').split('\n').filter(x=>/^(Pieza|Total)/.test(x)).join('\n'), nom=img.split('/').pop(), link=/^[a-z0-9]{20,40}\.(jpg|png)$/.test(nom)?'https://rastrobunker.github.io/r.html?r='+nom:'';
