@@ -382,7 +382,7 @@ try:
     for _c, _v in _mj.get('piezas', {}).items():
         for _e in _v:
             _k = _e['ref'].upper()
-            if _k not in _refs or _e.get('fecha', '') > _refs[_k][1]: _refs[_k] = (_c, _e.get('fecha', ''))
+            if not _e.get('grupo') and (_k not in _refs or _e.get('fecha', '') >= _refs[_k][1]): _refs[_k] = (_c, _e.get('fecha', ''))
     open('refs.json', 'w', encoding='utf-8').write(json.dumps({k: v[0] for k, v in _refs.items()}, separators=(',', ':')))
     print('refs.json:', len(_refs), 'referencias')
 except Exception as _x: print('refs.json no se generó:', _x)

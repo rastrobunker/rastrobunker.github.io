@@ -39,7 +39,7 @@ def armar(PRE,NOM,WA,ST,Z,cods):
         if len(g)>1: L.append(f'📦 Tenemos {len(g)} iguales. Se venden por unidad.')
         L+=['✅ Pieza revisada.',f'📲 WhatsApp {WA}: envíanos captura de esta publicación (código {c}).','🕗 Horario: 8:00 a. m. a 5:00 p. m.','📍 Búscanos en Waze como "Rastro Búnker".','🚗 Tenemos más de 4,000 piezas de carrocería: faros, defensas, capós, puertas, guardafangos, parrillas y más. Pregunta por la de tu carro.',f'Código: {c} · Ref: {ref}']
         D.append({'r':ref,'c':c,'i':'../'+FM[str(p['id'])],'z':Z,'t':T,'p':'1','d':'\n'.join(L),'w':WA})
-        for x in g: mk['piezas'].setdefault(x,[]).append({'ref':ref,'vendedor':NOM,'fecha':hoy,'precio':C[x]['precio']})
+        for x in g: mk['piezas'].setdefault(x,[]).append({'ref':ref,'vendedor':NOM,'fecha':hoy,'precio':C[x]['precio'],**({'grupo':c} if x!=c else {})})
     return D
 def pagina(D,PRE,NOM,PACK,txt):
     t=open('tools/pack_plantilla.html',encoding='utf-8').read();a=t.index('const D=')+8;_,e=json.JSONDecoder().raw_decode(t,a)
