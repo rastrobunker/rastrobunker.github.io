@@ -44,7 +44,7 @@ v.innerHTML=`<div class="card"><div class="ref">Pieza ${S.i+1} de ${D.length} ·
 <div class="mp">Ahora abre Facebook → <b>Marketplace</b> → <b>Vender</b> → <b>Artículo</b>, agrega la foto y vuelve aquí.</div>
 <button class="paso" data-k="t"><b>2</b><span>Copiar título<br><em>Pégalo en "Título"</em></span></button>
 <button class="paso" data-k="p"><b>3</b><span>Precio: escribe 1<br><em>Va sin precio: el cliente pregunta por WhatsApp</em></span></button>
-<div class="mp">Categoría: <b>Piezas y accesorios para vehículos</b> · Estado: <b>Usado</b></div>
+<div class="mp">Categoría: <b>Piezas y accesorios para vehículos</b> · Estado: <b>${x.e||'Usado'}</b></div>
 <button class="paso" data-k="d"><b>4</b><span>Copiar descripción<br><em>Pégala en "Descripción" y toca Publicar</em></span></button>
 <button class="listo">✅ Ya la publiqué · Siguiente</button>
 <div class="nav"><button id="at">← Anterior</button><button id="sa">Saltar →</button></div><div class="nav"><button id="ir1">⏮ Empezar desde la 1</button><select id="ir" style="flex:1;font-size:16px;padding:10px;border-radius:10px;border:1px solid #ccc;background:#fff">${D.map((y,j)=>`<option value="${j}"${j===S.i?" selected":""}>Ir a la ${j+1} · ${y.c}</option>`).join("")}</select></div></div>`;
