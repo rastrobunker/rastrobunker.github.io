@@ -1,5 +1,7 @@
 """Publicaciones de un lote nuevo para varios vendedores (modo 'publicar fácil').
-Los rines iguales van en UNA publicación con '(N disponibles)' para que Marketplace no las marque repetidas."""
+Los rines iguales van en UNA publicación con '(N disponibles)' para que Marketplace no las marque repetidas.
+GABY: tools/pendientes_gaby.json guarda sus publicaciones ya armadas y sin mandar (con ref y ya anotadas en marketplace.json).
+Con cada lote nuevo: lo nuevo primero + pendientes hasta ~50, quitando las vendidas, y sacar del json las que se manden."""
 import json,re,os,datetime
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 s=open('index.html',encoding='utf-8').read();k='const PRODUCTOS_INICIALES = '
