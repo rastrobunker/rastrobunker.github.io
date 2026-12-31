@@ -15,5 +15,39 @@
    "El rin TOYOTA se queda como RIN013. No lo toques."
   ],
   "desde": "2026-12-29"
+ },
+ {
+  "id": "MV017-repetido",
+  "tipo": "cinta",
+  "codigo": "MV036",
+  "t": "Dos motores con el código MV017",
+  "mal": "MV036",
+  "malTxt": "Motor HYUNDAI HB20 2016-19. La cinta dice MV017",
+  "bien": "MV017",
+  "bienTxt": "Motor HYUNDAI Elantra 2017-20",
+  "pasos": [
+   "Busca el motor del HYUNDAI HB20 que dice MV017.",
+   "Cámbiale solo el código: ahora es MV036.",
+   "Toma la foto con la cinta nueva y mándala.",
+   "El motor del Elantra se queda como MV017. No lo toques."
+  ],
+  "desde": "2026-12-31"
+ },
+ {
+  "id": "MPB-rejillas",
+  "tipo": "cinta",
+  "codigo": "MPB001",
+  "t": "Las 13 rejillas de parabrisas cambian de MV a MPB",
+  "mal": "MPB001",
+  "malTxt": "Rejillas de parabrisas: la cinta dice MV001 a MV013",
+  "bien": "MV001",
+  "bienTxt": "Motores de ventilador: estos sí se quedan con MV",
+  "pasos": [
+   "Busca las 13 rejillas de parabrisas (los plásticos largos de debajo del vidrio), de la MV001 a la MV013.",
+   "Cambia solo las letras y deja el mismo número: MV001 ahora es MPB001, MV002 es MPB002, y así hasta MPB013.",
+   "A los motores no les cambies nada.",
+   "No hace falta foto nueva."
+  ],
+  "desde": "2026-12-31"
  }
 ]

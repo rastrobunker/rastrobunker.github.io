@@ -112,7 +112,7 @@ PLURAL = {'Disco de freno': 'Discos de freno', 'Parrilla': 'Parrillas', 'Lámpar
           'Capó': 'Capós', 'Marco de Radiador': 'Marcos de radiador', 'Retrovisor': 'Retrovisores', 'Tapa de Baúl': 'Tapas de baúl', 'Estribo': 'Estribos y rolling boards',
           'Defensa Delantera Inferior': 'Defensas delanteras inferiores', 'Defensa Trasera Inferior': 'Defensas traseras inferiores', 'Tapa Superior de Radiador': 'Tapas superiores de radiador',
           'Refuerzo Trasero': 'Refuerzos traseros', 'Copa': 'Copas', 'Rin': 'Rines', 'Moldura de Puerta': 'Molduras de puerta', 'Moldura Delantera': 'Molduras delanteras', 'Moldura Trasera': 'Molduras traseras', 'Extensión de Defensa Trasera': 'Extensiones de defensa trasera',
-          'Protector Inferior': 'Protectores inferiores', 'Ventilador': 'Ventiladores', 'Depósito de Agua': 'Depósitos de agua', 'Extensión de Defensa Delantera': 'Extensiones de defensa delantera',
+          'Protector Inferior': 'Protectores inferiores', 'Ventilador': 'Ventiladores', 'Motor de Ventilador': 'Motores de ventilador', 'Depósito de Agua': 'Depósitos de agua', 'Extensión de Defensa Delantera': 'Extensiones de defensa delantera',
           'Accesorio Nuevo': 'Accesorios nuevos', 'Tablero': 'Tableros', 'Soporte de Defensa': 'Soportes de defensa'}
 def plural(c): return PLURAL.get(c, c)
 def mkey(m): return clave(m).replace('-', ' ')
@@ -126,7 +126,7 @@ def vendida(p): return bool(p.get('vendido')) or V.get(str(p['codigo']), 0) >= (
 disp = [p for p in prod if not vendida(p) and (p.get('marca') or '').strip()]
 # Nombre que ve el cliente para cada categoría (igual que RB_CATNOM en index.html; el dato guardado no cambia)
 CATNOM = {'Lámpara Delantera': 'Faro Delantero', 'Cover de Alógena': 'Cover de Halógena', 'Halógenas / Faros antiniebla': 'Halógena / Faro antiniebla',
-          'Guardafango': 'Guardafango Delantero', 'Copa': 'Copa de Rin', 'Ventilador': 'Electroventilador', 'Estribo': 'Estribo (Rolling Board)',
+          'Guardafango': 'Guardafango Delantero', 'Copa': 'Copa de Rin', 'Ventilador': 'Electroventilador', 'Motor de Ventilador': 'Motor de Electroventilador', 'Estribo': 'Estribo (Rolling Board)',
           'Tapa Superior de Radiador': 'Tolva (Tapa Superior de Radiador)', 'Protector Inferior': 'Pechera (Protector Inferior)', 'Cover de Vagón': 'Cover de Vagón (Bedliner)'}
 def nombre_de(p):
     return ' '.join(x for x in [CATNOM.get(p['categoria'], p['categoria']), marca(p['marca']), modelo(p.get('modelo')), str(p.get('anio') or '')] if x).strip()
