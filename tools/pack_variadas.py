@@ -14,7 +14,7 @@ exec(src[src.index('UP={'):src.index("logo=Image")])   # veh, pieza, lado, titul
 QUOTA={'Lámpara Delantera':9,'Defensa Delantera':8,'Parrilla':7,'Defensa Trasera':4,'Lámpara Trasera':4,'Flare':3,'Cover de Alógena':2,'Marco de Radiador':2,'Retrovisor':2,'Guardafango':2,'Halógenas / Faros antiniebla':2,'Cubrepolvo':1,'Tapa de Baúl':1,'Capó':1,'Puerta':1,'Refuerzo Delantero':1}
 # foto mala, cinta al revés o dato en duda (28-dic): quitar de aquí cuando se arregle
 FOTO={'DT127','730','101','723','134','148','832','HA070','CH005','CH113','RV021','LT051','CH036','RV004','LT059','HA073','CH037','LT063','CH063','HA014','HA100','RV022','DT080','DDI010','TM021','HA057','HA101'}
-EXC={'878','860','DT270','DT271','112'}|FOTO|{t['codigo'] for t in json.load(open('tools/codigos_tareas.json'))}
+EXC={'878','860','DT270','DT271','112','LT100'}|FOTO|{t['codigo'] for t in json.load(open('tools/codigos_tareas.json'))}
 MALO=re.compile(r'solo sirve|rajad|quebrad|rot[ao]\b|partid|no enciende|dañad|falta|sin foco|detalle|reparad|incomplet',re.I)
 def mod(p): return re.sub(r'[^A-Z0-9]+',' ',(p['modelo'] or '').upper()).split()[:2]
 def key(p): return (p['marca'],tuple(mod(p)),p['categoria'],p['lado'])
@@ -48,7 +48,7 @@ for cat,n in QUOTA.items():
         L2=[p for p in L if p['codigo'] not in puesto and not any(key(p)[:3]==key(q)[:3] for q in sel)]
         if not L2: break
         p=min(L2,key=pt); puesto.add(p['codigo']); sel.append(p); porv[(p['marca'],mod(p)[0] if mod(p) else '')]+=1; n-=1
-TOT=50
+N=next((int(a[4:]) for a in sys.argv[4:] if a.startswith('--n=')),50); TOT=max(50,N)
 catv=collections.Counter(C[c]['categoria'] for c in vj if c in C)
 cats=sorted(pool,key=lambda c:-catv[c]); usoc=collections.Counter(p['categoria'] for p in sel)
 if '--ver' in sys.argv: print({c:len(pool[c]) for c in cats})
@@ -65,7 +65,7 @@ while len(sel)<TOT:
 g=collections.defaultdict(list)
 for p in sel: g[p['categoria']].append(p)
 orden=sorted(((i+.5)/len(l),c,i) for c,l in g.items() for i in range(len(l)))
-sel=[g[c][i] for _,c,i in orden]; sel=[C[c] for c in FIJAS]+[p for p in sel if p['codigo'] not in FIJAS]; sel=sel[:50]
+sel=[g[c][i] for _,c,i in orden]; sel=[C[c] for c in FIJAS]+[p for p in sel if p['codigo'] not in FIJAS]; sel=sel[:N]
 t=open(BASE,encoding='utf-8').read(); a=t.index('const D=')+8; old,e=json.JSONDecoder().raw_decode(t,a)
 n0=max(int(x['ref'].split('-')[1]) for l in mk['piezas'].values() for x in l if x['ref'].startswith(PRE+'-'))
 hoy=datetime.date.today().isoformat();D=[]
@@ -80,6 +80,11 @@ for i,p in enumerate(sel):
     L+=['✅ Pieza revisada.',f"📲 WhatsApp {WA}: envíanos captura de esta publicación (código {p['codigo']}).",'🕗 Horario: 8:00 a. m. a 5:00 p. m.','📍 Búscanos en Waze como "Rastro Búnker".','🚗 Tenemos más de 4,000 piezas de carrocería: faros, defensas, capós, puertas, guardafangos, parrillas y más. Pregunta por la de tu carro.',f"Código: {p['codigo']} · Ref: {ref}"]
     D.append({'r':ref,'c':p['codigo'],'i':'../'+FM[str(p['id'])],'z':old[0]['z'],'t':T,'p':'1','d':'\n'.join(L),'w':WA})
     mk['piezas'].setdefault(p['codigo'],[]).append({'ref':ref,'vendedor':NOM,'fecha':hoy,'precio':p['precio']})
+SJ=next((a[7:] for a in sys.argv[4:] if a.startswith('--json=')),None)
+if SJ:   # solo entrega los anuncios (los usa pack_70.py), sin página
+    json.dump(D,open(SJ,'w',encoding='utf-8'),ensure_ascii=False)
+    if '--prueba' not in sys.argv: json.dump(mk,open('marketplace.json','w'),ensure_ascii=False)
+    print(len(D),'anuncios'); sys.exit()
 h=t[:a]+json.dumps(D,ensure_ascii=False)+t[e:]
 h=h.replace('Gaby',NOM).replace('lote 27-dic + 40 variadas (69 piezas)',f'{len(D)} variadas {FECHA}').replace('GB-lote27dic',f'{PRE}-{PACK}').replace('lote 27-dic',f'variadas {FECHA}')
 open(f'pub/{PRE}-{PACK}.html','w',encoding='utf-8').write(h)
