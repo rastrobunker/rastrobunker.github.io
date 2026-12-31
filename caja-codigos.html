@@ -24,7 +24,7 @@ ol{padding-left:26px;margin:10px 0}li{margin:8px 0}
 .av{height:12px;border-radius:6px;background:var(--chip);overflow:hidden;margin:8px 0 14px}.av div{height:100%;background:var(--ok)}
 .cf{display:flex;justify-content:center;color:var(--mute);font-size:16px;margin:6px 0 14px}
 #er{background:var(--warn);color:#111;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}
-</style></head><body>
+.av2{background:#fff3cd;color:#5c4300;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:16px;line-height:1.4}</style></head><body>
 <header><a href="caja.html">‹ Caja</a><h1>Códigos</h1><a href="subir.html">📷 Subir fotos</a></header>
 <main><div id="er" class="hide" role="alert"></div>
 <div id="car" class="m">Cargando…</div>
@@ -46,7 +46,7 @@ async function fn(accion,o={}){let r;try{r=await fetch(FN+'codigos',{method:'POS
 async function cargar(){try{const [d,e]=await Promise.all([fetch('codigos.json?x='+Date.now()).then(r=>r.json()),fn('estado')]);{const hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Panama'});luego=d.tareas.filter(t=>t.desde&&t.desde>hoy);d.tareas=d.tareas.filter(t=>!t.desde||t.desde<=hoy)}D=d;E=e;error('');try{localStorage.setItem('rb-tareas-ok',JSON.stringify(E.tareas.map(t=>t.id)))}catch(x){};$('car').classList.add('hide');$('app').classList.remove('hide');pinta()}catch(x){$('car').classList.add('hide');error(x.message)}}
 const est=id=>E.tareas.find(t=>t.id===id),faltan=()=>D.tareas.filter(t=>!est(t.id));
 const cod=(s,n)=>s.pre+String(n).padStart(s.ancho,'0');
-function proximo(s){const no=new Set(E.apartados.map(a=>a.codigo));D.tareas.forEach(t=>{if(t.tipo==='hueco'&&(est(t.id)||{}).estado!=='no_esta')no.add(t.codigo)});
+function proximo(s){const no=new Set(E.apartados.map(a=>a.codigo));[...D.tareas,...luego].forEach(t=>{if(t.tipo==='hueco'&&(est(t.id)||{}).estado!=='no_esta')no.add(t.codigo)});
  for(const n of s.huecos)if(!no.has(cod(s,n)))return[cod(s,n),true];let n=s.max+1;while(no.has(cod(s,n)))n++;return[cod(s,n),false]}
 function pinta(){const F=faltan(),cerrado=F.length&&!dueno();
  let h='';
@@ -72,7 +72,7 @@ async function lista(){const q=nor($('q').value.trim()),K=Object.entries(D.serie
  const R=K.filter(([k,s])=>{const t=' '+nor(s.nombre+' '+s.alias+' '+k).replace(/[()]/g,'');return pal.every(p=>t.includes(' '+raiz(p)))||k.toLowerCase()===c.replace(/\d+$/,'')&&c}).sort((a,b)=>(b[0].toLowerCase()===c)-(a[0].toLowerCase()===c)||(q?peso(a[1])-peso(b[1]):0)||b[1].n-a[1].n);
  $('gr').innerHTML=R.map(([k,s])=>{const[p,h]=proximo(s);return`<button class="se" data-se="${k}"><img loading="lazy" src="f/${s.id}.webp" alt=""><div><b>${esc(s.nombre)}</b><small>Último: ${cod(s,s.max)}</small><strong>${p}</strong>${h?'<small class="h">Llena un vacío</small>':'<small>Sigue este</small>'}</div></button>`}).join('')||(cu?'':'<p class="m">No encontré esa pieza. Prueba con otro nombre.</p>')}
 function hoja(h){$('ho').innerHTML=h;$('hoja').classList.toggle('hide',!h);document.body.style.overflow=h?'hidden':''}
-function abre(k){const s=D.series[k];let n=1;hoja(`<h2>${esc(s.nombre)}</h2><p class="m">¿Cuántas piezas vas a marcar?</p><div class="ct"><button id="me" aria-label="Menos">−</button><b id="nu">1</b><button id="ma2" aria-label="Más">+</button></div><input id="no" maxlength="80" placeholder="Qué es (opcional). Ej. RAV4 2019 LH"><button class="b" id="oka">Apartar número</button><button class="b s" id="ce">Cancelar</button>`);
+function abre(k){const s=D.series[k],vac=proximo(s);let n=1;hoja(`<h2>${esc(s.nombre)}</h2>${vac[1]?`<p class="av2"><b>El ${vac[0]} es un número vacío.</b> Antes de usarlo, busca en el rastro si ya hay una pieza con ese código en la cinta. Si la hay, no apartes el número: tómale foto a esa pieza y mándala.</p>`:''}<p class="m">¿Cuántas piezas vas a marcar?</p><div class="ct"><button id="me" aria-label="Menos">−</button><b id="nu">1</b><button id="ma2" aria-label="Más">+</button></div><input id="no" maxlength="80" placeholder="Qué es (opcional). Ej. RAV4 2019 LH"><button class="b" id="oka">Apartar número</button><button class="b s" id="ce">Cancelar</button>`);
  const p=()=>{$('nu').textContent=n;$('oka').textContent=n>1?`Apartar ${n} números`:'Apartar número'};$('me').onclick=()=>{n=Math.max(1,n-1);p()};$('ma2').onclick=()=>{n=Math.min(30,n+1);p()};$('ce').onclick=()=>hoja('');
  $('oka').onclick=async()=>{const b=$('oka');b.disabled=true;b.textContent='Apartando…';try{const r=await fn('apartar',{serie:k,cuantos:n,nota:$('no').value.trim()});E=r;$('q').value='';pinta();
   hoja(`<h2>Escribe esto en la cinta</h2>${r.dados.map(c=>`<div class="gran">${esc(c)}</div>`).join('')}<p class="m">${r.dados.length>1?'Uno por pieza, en ese orden. Ya son tuyos: nadie más los puede usar.':'Ya es tuyo: nadie más lo puede usar.'}</p><button class="b" id="ce">Listo, ya lo escribí</button>`);$('ce').onclick=()=>hoja('')}catch(x){hoja('');error(x.message)}}}

@@ -49,5 +49,72 @@
    "No hace falta foto nueva."
   ],
   "desde": "2026-12-31"
+ },
+ {
+  "id": "DT285-rio-blanca",
+  "tipo": "hueco",
+  "codigo": "DT285",
+  "t": "Dos defensas traseras con el código DT094",
+  "pasos": [
+   "Busca la defensa trasera BLANCA de KIA Rio 2023 que dice DT094.",
+   "Cámbiale solo el código: ahora es DT285.",
+   "Tómale foto completa en la lona, con la cinta nueva, y mándala. Esa defensa todavía no está en el catálogo.",
+   "La gris de TOYOTA Agya 2020-23 se queda como DT094. No la toques."
+  ],
+  "desde": "2027-01-02"
+ },
+ {
+  "id": "951-cinta-vieja",
+  "tipo": "cinta",
+  "codigo": "951",
+  "t": "Dos defensas con el código DT053",
+  "mal": "951",
+  "malTxt": "HYUNDAI Kona 2020-26, defensa delantera. En la foto la cinta dice DT053",
+  "bien": "DT053",
+  "bienTxt": "LEXUS RX 350 / 450h 2018-20, defensa trasera",
+  "pasos": [
+   "Busca la defensa delantera negra de HYUNDAI Kona 2020-26.",
+   "Mira el código de la cinta. Si ya dice 951, no cambies nada: solo toma la foto.",
+   "Si dice el viejo, cámbiale solo el código: ahora es 951.",
+   "Toma la foto con la cinta nueva y mándala.",
+   "La del Lexus se queda como DT053. No la toques."
+  ],
+  "desde": "2027-01-02"
+ },
+ {
+  "id": "MLT004-cinta-vieja",
+  "tipo": "cinta",
+  "codigo": "MLT004",
+  "t": "Dos piezas con el código RB021",
+  "mal": "MLT004",
+  "malTxt": "TOYOTA Hilux 2016-24, moldura izquierda. En la foto la cinta dice RB021",
+  "bien": "RB021",
+  "bienTxt": "Estribo FORD Explorer 2002-05",
+  "pasos": [
+   "Busca la moldura negra de TOYOTA Hilux 2016-24 LH.",
+   "Mira el código de la cinta. Si ya dice MLT004, no cambies nada: solo toma la foto.",
+   "Si dice el viejo, cámbiale solo el código: ahora es MLT004.",
+   "Toma la foto con la cinta nueva y mándala.",
+   "El estribo de la Explorer se queda como RB021. No la toques."
+  ],
+  "desde": "2027-01-02"
+ },
+ {
+  "id": "DT218-cinta-vieja",
+  "tipo": "cinta",
+  "codigo": "DT218",
+  "t": "Dos piezas con el código RB034",
+  "mal": "DT218",
+  "malTxt": "DAEWOO Damas 1997, defensa trasera. En la foto la cinta dice RB034",
+  "bien": "RB034",
+  "bienTxt": "Estribo TOYOTA Hilux una cabina 2016-25",
+  "pasos": [
+   "Busca la defensa trasera negra de DAEWOO Damas 1997.",
+   "Mira el código de la cinta. Si ya dice DT218, no cambies nada: solo toma la foto.",
+   "Si dice el viejo, cámbiale solo el código: ahora es DT218.",
+   "Toma la foto con la cinta nueva y mándala.",
+   "El estribo de la Hilux se queda como RB034. No la toques."
+  ],
+  "desde": "2027-01-02"
  }
 ]
