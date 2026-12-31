@@ -51,19 +51,6 @@
   "desde": "2026-12-31"
  },
  {
-  "id": "DT285-rio-blanca",
-  "tipo": "hueco",
-  "codigo": "DT285",
-  "t": "Dos defensas traseras con el código DT094",
-  "pasos": [
-   "Busca la defensa trasera BLANCA de KIA Rio 2023 que dice DT094.",
-   "Cámbiale solo el código: ahora es DT285.",
-   "Tómale foto completa en la lona, con la cinta nueva, y mándala. Esa defensa todavía no está en el catálogo.",
-   "La gris de TOYOTA Agya 2020-23 se queda como DT094. No la toques."
-  ],
-  "desde": "2026-12-31"
- },
- {
   "id": "951-cinta-vieja",
   "tipo": "cinta",
   "codigo": "951",
